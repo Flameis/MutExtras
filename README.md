@@ -39,7 +39,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 - **Unlimited slots:** every role has no limit, except the commander (9).
 - **Tank crew roles:** a tank crew role is added for both teams.
 - **Pilot roles:** the pilot and transport pilot roles are added for the Southern team on maps that have pilots.
-- **Lineup role:** a role for formations. It carries an M1 Garand and a "holster" item that plays a salute and a standing-at-attention pose. The pose stops when you move, crouch, go prone or change weapon, and it never cuts off the game's own moves (it used to stop other full-body animations, such as stance changes and bayonet stabs, five times a second).
+- **Lineup role:** a role for formations. It carries an M1 Garand and a "holster" item that plays a salute and a standing-at-attention pose. The pose stops when you move, crouch, go prone or change weapon, and it never cuts off the game's own moves (stance changes, bayonet stabs).
 - **Light ARVN** carries the game's own 30-round XM177E1 with 4 magazines. The 7-magazine XM177E1 is for the MACV-SOG roles only.
 - **Role loadout list:** every role's weapon options are listed in `old docs/roleinfo_loadouts.csv`.
 - **Two primaries:** a role whose secondary weapon is really a primary weapon (for example the Australian Combat Engineer's setup) can carry two primaries.
@@ -80,12 +80,12 @@ Players can wear a **rank patch** and a **unit patch** on their helmet, and ever
 
 - **Round-start voice lines muted:** the commander speech and the spawn-in chatter at the start of a round are muted. Set `bAllowIntroVO` to keep them. The game queues these lines only a split second before they play, so they are checked for every frame (a slower check let some through).
 - **Ambient sound fix** (`bEnableAmbientSoundFix`): players who join after a map's ambient sound started now hear it, once and not doubled (fixes Sapa playing it twice).
-- **Resupply HUD fix:** the "resupplied" icon no longer stays stuck on the weapon display after resupplying a machine gun.
+- **Resupply HUD:** the "resupplied" icon clears from the weapon display after resupplying a machine gun.
 - **Ammo areas for both teams:** ammo resupply areas work for either team.
 - **Vehicles follow their driver:** a vehicle takes the team of whoever drives it, so either team can use it.
 - **Team switching any time:** players are not made to wait before switching teams.
 - **Wind for smoke:** smoke drifts on the wind, and a map without a wind direction gives it none. MutExtras gives such a map a wind direction, facing a random way each time the map loads, or the way picked with `WindDirection`. With `bOverrideMapWind` the map's own wind is turned that way too (it keeps its strength). Turn the added wind off with `bDisableAddedWind`. Changes take effect from the next map. (How the smoke looks can only be checked by playing.)
-- **Bot commands that work:** `addbots` no longer gets stuck when a team has no free roles, and `removebots` really removes them.
+- **Bot commands:** `addbots` adds bots even when a team has no free roles, and `removebots` removes them.
 
 ## 7. Free look
 
@@ -105,7 +105,6 @@ Hold your free look key and the mouse turns your head instead of your aim, like 
 
 - **Works with the other mods:** nothing in the game is replaced. On a WW2 soldier the WW2 mod's own first person body is used instead of this one.
 - **Only the view turns:** the server never sees your free look, only how far your head is turned for others to see. Where you aim and shoot is exactly as without it.
-- *Tested by the harness: the keys, hold and toggle, the limits and the bounce, that the aim doesn't move, that the camera is turned, the body (shown, hidden, the upper arms hidden so the first person arms aren't doubled), `mutate fpbody` and the head turn sent and pointed. Not yet tried in a game: how it looks and feels, whether the body sits right (it may clip the collar or pack when you look straight down, and there may be a gap at the shoulders), and whether other players' heads visibly turn (it uses a head look-at node in the game's soldier animation that the game itself only finds and never uses on foot; if that node isn't active outside turrets, heads won't turn and this needs another way).*
 
 ## 8. Commands
 
@@ -168,7 +167,6 @@ Select a kit like any item: a see-through preview shows where the piece will go,
 - **Every round starts clean:** pieces are removed when a new round starts.
 - The number of pieces in each kit can be set (`EngineerSandbagKits`, `EngineerWireKits`).
 
-*Tested by the harness: the kits and their numbers, where a piece goes and how it is turned, solid for soldiers and bullets, bullets doing nothing and a satchel destroying it, nothing placed on a soldier, the kit used up, and a new round clearing them. Not yet tried in a game: the arms and animation (they are the ammo crate's), how the preview and the kit's name in the weapon list look, and whether the game's placing hint still says it is an ammo crate.*
 
 ---
 
