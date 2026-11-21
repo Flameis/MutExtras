@@ -15,6 +15,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 9. Settings
 10. Works with other mods
 11. Engineer fortifications
+12. The Bird Dog plane
 
 ---
 
@@ -30,6 +31,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Salute and lineup role | A salute animation and a role for formations |
 | Quality-of-life fixes | Sound, HUD, map icon and vehicle fixes |
 | Free look | Hold a key to look around without moving your aim, like Arma or Squad, with your own body visible below you |
+| Bird Dog plane | The O-1 Bird Dog spotter plane as an aircraft anyone can fly, with a plane's handling |
 
 ## 2. Roles and loadouts
 
@@ -171,3 +173,37 @@ Select a kit like any item: a see-through preview shows where the piece will go,
 ---
 
 *Part of the 29th Infantry Division Mutator Suite*
+
+## 12. The Bird Dog plane
+
+The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies over the map, as a plane you can fly. It is the call-in plane's own model, always drawn at full detail, with its engine sound. It flies like a plane, not a helicopter: it needs speed to stay up, the wings stall if you pull too hard or fly too slowly, and it turns by banking.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras O-1 Bird Dog (plane)**), or with `mutate spawnplane` (see CMenu's README). Most maps have no runway, so `mutate spawnplane --fly` puts you in one already flying, 300 m up. The Builder's rules decide who may place one.
+
+**Who can fly it.** Anyone: there is no plane pilot role. Walk up to the cockpit and use it like any vehicle. There is one seat. The pilot is part of the model, so you watch the plane from behind (it has no cockpit to look out of).
+
+**Controls.** It uses the game's helicopter keys, so whatever you have bound for flying helicopters flies the plane.
+
+| Key (default) | What it does |
+| :--- | :--- |
+| W / S | Nose down / nose up. The keys set how hard the wing works: full back is just past the stall |
+| Mouse up and down | Nose up and down while you move the mouse |
+| A / D, or mouse left and right | Roll left and right. Let go and the wings slowly come level |
+| Q / E | Rudder: nose left and right. On the ground it steers with the tail wheel |
+| Space / Left Ctrl | Throttle up and down. It stays where you leave it |
+| Left Alt (held) | Look around the plane |
+
+The game's invert-pitch option for aircraft works for the plane too.
+
+**Flying it.**
+- **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull back gently at about 85 km/h and it flies.
+- **In the air:** with the throttle at about 70% and hands off, it cruises at about 150 km/h and holds its height. Top speed is about 185 km/h level; diving takes it faster.
+- **Turning:** roll into a bank and pull back a little. The rudder alone turns it slowly.
+- **Stalling:** fly too slowly or pull too hard and the wing stops lifting: the nose drops and the controls go soft until it picks up speed again.
+- **Landing and stopping:** come in slowly with the nose a little up. On the ground, close the throttle fully (hold Left Ctrl) and the brakes stop it.
+- **Getting in while it flies** (as `--fly` does) finds it at cruise power. The engine stops when nobody is flying it on the ground. A plane left without a pilot in the air glides down.
+
+**Damage.** Where a round hits decides what it damages: the engine (in the nose: it loses power and can stop), the pilot (in the cockpit), the wings or the fuselage. Hitting the ground or a wall too hard damages it and can destroy it. A destroyed plane turns into the burnt wreck of the call-in plane.
+
+**On the map and HUD.** It shows on the map and HUD as one of the team's aircraft. The HUD's damage picture is the Loach's until the plane has one of its own.
+
