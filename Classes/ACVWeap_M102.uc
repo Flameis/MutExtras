@@ -1,0 +1,56 @@
+//=============================================================================
+// ACVWeap_M102
+//=============================================================================
+// The M102 howitzer's gun, worked from the gunner's seat (ACVehicle_M102 seat 0). Fires one ACHowitzerShell along
+// the barrel. Reloading takes FireInterval alone, LoadedFireInterval with someone in the loader's seat. The aim key
+// zooms the gunner's view.
+//=============================================================================
+class ACVWeap_M102 extends ROHelicopterWeapon;
+
+/** Seconds between rounds with a loader in seat 1 */
+var() float LoadedFireInterval;
+
+simulated function float GetFireInterval(byte FireModeNum)
+{
+	if( FireModeNum == DEFAULT_FIREMODE && ACVehicle_M102(MyVehicle) != none && ACVehicle_M102(MyVehicle).HasLoader() )
+		return LoadedFireInterval;
+	return super.GetFireInterval(FireModeNum);
+}
+
+defaultproperties
+{
+	WeaponContentClass(0)="MutExtras.ACVWeap_M102"
+	SeatIndex=0
+	VehicleClass=class'ACVehicle_M102'
+	BarTexture=none
+
+	bIronsightToZoom=true
+	ZoomedFOV=25
+
+	// Main fire: one shell
+	FiringStatesArray(0)=WeaponFiring
+	WeaponFireTypes(0)=EWFT_Projectile
+	WeaponProjectiles(0)=class'ACHowitzerShell'
+	FireInterval(0)=6.0
+	LoadedFireInterval=3.5
+	Spread(0)=0.002
+	RoundsPerShot(0)=1
+	AmmoDisplayNames(0)="HE"
+	FireCameraAnim(0)=none
+
+	// No second fire mode
+	FiringStatesArray(1)=none
+	WeaponFireTypes(1)=EWFT_None
+	WeaponProjectiles(1)=none
+	FireInterval(1)=1.0
+	RoundsPerShot(1)=0
+
+	FireTriggerTags=(M102Fire)
+
+	MaxAmmoCount=40
+
+	PenetrationDepth=0
+	MaxPenetrationTests=0
+	MaxNumPenetrations=0
+	SuppressionPower=40.0
+}

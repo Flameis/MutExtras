@@ -17,6 +17,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 11. Engineer fortifications
 12. The Bird Dog plane
 13. The Plymouth sedan
+14. The M102 howitzer
 
 ---
 
@@ -34,6 +35,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Free look | Hold a key to look around without moving your aim, like Arma or Squad, with your own body visible below you |
 | Bird Dog plane | The O-1 Bird Dog spotter plane as an aircraft anyone can fly, with a plane's handling |
 | Plymouth sedan | A 1950s civilian car anyone can drive, with room for four (in development) |
+| M102 howitzer | A 105 mm field gun for a gunner and a loader that fires high-explosive shells (in development) |
 
 ## 2. Roles and loadouts
 
@@ -231,3 +233,31 @@ The 1950s Plymouth sedan that stands as scenery on many maps, as a car you can d
 It is rear-wheel drive, picks up speed gently and tops out at about 60 km/h. It is held down hard whenever a wheel leaves the ground, so bumps don't throw it into the air.
 
 **Damage.** Unlike military vehicles, rifles, machine guns and grenades damage it (as much as they damage a helicopter). Rounds through the windows or doors can hit whoever sits there. Enough hits to the engine, under the bonnet, stop it: the car still steers and rolls but will not drive. Enough damage destroys it.
+
+## 14. The M102 howitzer
+
+*In development.*
+
+The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew can fire. It is built from the scenery gun's own model. The barrel elevates, recoils and runs back out when it fires, and the breech block drops and closes as the next round goes in. The barrel starts raised at 58.5 degrees, as on the scenery model's raised version. A destroyed gun turns burnt and black.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M102 howitzer (artillery)**). The Builder's rules decide who may place one.
+
+**The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. The crew is hidden and looks out from beside the breech; move the mouse to look around. Leaving puts you beside your own side of the gun.
+
+**Laying and firing.** The gunner lays the gun with the movement keys; the mouse only looks around, so you never have to look up into the sky to aim.
+
+| Key (default) | What it does |
+| :--- | :--- |
+| W / S | Raise and lower the barrel (6 degrees a second) |
+| A / D | Swing the whole gun left and right (12 degrees a second, all the way round if needed) |
+| Left click | Fire |
+| Aim key (right click) | Zoom in |
+| Mouse | Look around (does not move the gun) |
+
+- The gunner's screen shows the barrel's elevation, the range it gives on level ground, and the shells left.
+- The barrel goes from 5 degrees below level to 70 degrees above. It starts raised at 58.5 degrees and stays where it was laid when the crew leaves.
+- Range: 1000 m at 45 degrees, the longest it reaches. Lower the barrel for shorter: about 100 m at 3 degrees. Above 45 degrees the range shortens again, on a steeper fall. The readout assumes level ground; aiming uphill falls short, downhill goes long.
+- Shells leave from the end of the barrel, fly a true arc with no air drag, and burst on impact like a commander's artillery round. A shell arms 5 m from the muzzle; one that hits something closer is a dud.
+- 40 shells. A round takes 6 seconds to load with only a gunner, 3.5 seconds with someone in the loader's seat.
+
+**Damage.** Rifles and machine guns do not hurt the gun itself, but rounds through the crew's places hit the crew. Explosives, artillery and other heavy weapons damage it, and enough damage destroys it.
