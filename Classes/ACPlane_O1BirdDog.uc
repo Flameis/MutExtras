@@ -72,6 +72,8 @@ var() float			ControlResponse;
 var() float			PitchStability, YawStability, RollLevelling;
 /** Full stick forward or back moves the wing angle this many degrees from TrimAngle (back: just past the stall) */
 var() float			StickAoARange;
+/** Hands-off level hold: wing angle degrees added per unit/s of sink (taken off per unit/s of climb) */
+var() float			LevelSinkGain;
 /** Nose-down pitch rate when stalled (radians per second) */
 var() float			StallNoseDrop;
 
@@ -442,9 +444,10 @@ simulated function GetPilotInputs(out float Pitch, out float MousePitch, out flo
 		return;
 	}
 
-	Pitch = KeyForward;
+	// Inverted from the helicopter's: W and mouse up pull the nose up, S and mouse down push it down
+	Pitch = -KeyForward;
 	if( KeyForward == 0 )
-		MousePitch = FClamp(MouseLookUp / MousePitchDamping, -1.0, 1.0);
+		MousePitch = -FClamp(MouseLookUp / MousePitchDamping, -1.0, 1.0);
 
 	if( KeyStrafe != 0 )
 		Roll = -KeyStrafe;
@@ -488,6 +491,7 @@ simulated function CalculateLiftAndTorque(float DeltaTime)
 	local float VF, VU, VR, AirSpd2, AirSpd, AoA, Beta, CL, LiftAccel, DragAccel, ThrustAccel, G;
 	local float Pitch, MousePitch, Roll, Yaw, P, Q, Rr, PT, QT, RT, Auth, AuthP, AuthR, AuthY, Bank, PathPitchRate;
 	local bool bOnGround, bStalled;
+	local float TrimAoA;
 
 	if( DeltaTime <= 0.0 || Mesh == none )
 		return;
@@ -517,7 +521,8 @@ simulated function CalculateLiftAndTorque(float DeltaTime)
 	LiftAccel = FClamp(G * CL * AirSpd2 / (StallSpeed * StallSpeed), -0.5 * MaxLoadG * G, MaxLoadG * G);
 	LiftDir = Normal(AirDir cross R);
 	DragAccel = (ParasiteDrag + InducedDrag * CL * CL) * AirSpd2;
-	ThrustAccel = StaticThrust * Square(CurrentRPM / MaxRPM) * FClamp(1.0 - VF / PropSpeed, 0.0, 1.0);
+	// thrust grows with the cube of the engine speed, so the throttle gives a wide spread of speeds
+	ThrustAccel = StaticThrust * (CurrentRPM / MaxRPM) * Square(CurrentRPM / MaxRPM) * FClamp(1.0 - VF / PropSpeed, 0.0, 1.0);
 
 	Accel = LiftDir * LiftAccel - AirDir * DragAccel + F * ThrustAccel;
 	// Air pushes against sideways sliding
@@ -577,8 +582,15 @@ simulated function CalculateLiftAndTorque(float DeltaTime)
 
 	Auth = FClamp(AirSpd2 / Square(0.9 * StallSpeed), 0.0, 1.0);
 	PT = Roll * RollRate;
-	// The nose follows the flight path and holds the wing angle the stick asks for (trim with the stick centred)
-	QT = PathPitchRate + PitchStability * (AoA - (TrimAngle - Pitch * StickAoARange)) * DegToRad + MousePitch * PitchRate;
+	// The nose follows the flight path and holds the wing angle the stick asks for. Hands off in the air it trims to
+	// the wing angle that holds it level at this speed (damping climb and sink), so it holds its height and the
+	// throttle sets the speed; otherwise it trims to TrimAngle, moved by the stick.
+	if( !bOnGround && !bStalled && Abs(Pitch) < 0.05 && MousePitch == 0.0 && AirSpd > 0.8 * StallSpeed )
+		TrimAoA = FClamp(ZeroLiftAngle + (StallAngle - ZeroLiftAngle) * FMin(1.0, Square(StallSpeed) / AirSpd2) - LevelSinkGain * Velocity.Z,
+			ZeroLiftAngle, StallAngle - 2.0);
+	else
+		TrimAoA = TrimAngle - Pitch * StickAoARange;
+	QT = PathPitchRate + PitchStability * (AoA - TrimAoA) * DegToRad + MousePitch * PitchRate;
 	QT = FClamp(QT, -2.0 * PitchRate, 2.0 * PitchRate);
 	RT = Yaw * YawRate + YawStability * Beta;
 
@@ -733,15 +745,16 @@ defaultproperties
 	MinRPM=300
 
 	// Slower than the real O-1 for play over RS2's maps: stalls near 55 km/h, tops out near 120 km/h in level flight
-	// (full throttle: thrust 180 * (1 - v/2300) equals the drag at 1667), climbs about 2 m/s near 80 km/h
+	// (full throttle: thrust 300 * (1 - v/1996) equals the drag at 1667); the thrust is strong at low speed, so opening the
+	// throttle clearly accelerates it
 	StallSpeed=764.0
 	ZeroLiftAngle=-4.0
 	StallAngle=15.0
 	NegStallAngle=-14.0
 	TrimAngle=2.0
 	MaxLoadG=4.5
-	StaticThrust=180.0
-	PropSpeed=2300.0
+	StaticThrust=300.0
+	PropSpeed=1996.0
 	ParasiteDrag=0.0000140
 	InducedDrag=0.0000857
 	SideGrip=1.2
@@ -758,6 +771,7 @@ defaultproperties
 	YawStability=2.0
 	RollLevelling=0.25
 	StallNoseDrop=0.6
+	LevelSinkGain=0.01
 
 	MaxSpeed=2600.0 // diving limit (187 km/h)
 
