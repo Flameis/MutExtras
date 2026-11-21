@@ -732,17 +732,18 @@ defaultproperties
 	NormalRPM=2600
 	MinRPM=300
 
-	// Real O-1: stalls near 85 km/h, cruises near 160 km/h, tops out near 185 km/h
-	StallSpeed=1200.0
+	// Slower than the real O-1 for play over RS2's maps: stalls near 55 km/h, tops out near 120 km/h in level flight
+	// (full throttle: thrust 180 * (1 - v/2300) equals the drag at 1667), climbs about 2 m/s near 80 km/h
+	StallSpeed=764.0
 	ZeroLiftAngle=-4.0
 	StallAngle=15.0
 	NegStallAngle=-14.0
 	TrimAngle=2.0
 	MaxLoadG=4.5
-	StaticThrust=234.0
-	PropSpeed=4000.0
-	ParasiteDrag=0.0000104
-	InducedDrag=0.000054
+	StaticThrust=180.0
+	PropSpeed=2300.0
+	ParasiteDrag=0.0000140
+	InducedDrag=0.0000857
 	SideGrip=1.2
 	GroundSideGrip=6.0
 	BrakeDecel=260.0
@@ -758,7 +759,7 @@ defaultproperties
 	RollLevelling=0.25
 	StallNoseDrop=0.6
 
-	MaxSpeed=3800.0 // diving limit
+	MaxSpeed=2600.0 // diving limit (187 km/h)
 
 	ChaseDistance=950.0
 	ChaseHeight=220.0
@@ -838,7 +839,7 @@ defaultproperties
 	SeatTextureOffsets(0)=(PositionOffSet=(X=0,Y=-22,Z=0),bTurretPosition=0)
 	SpeedoMinDegree=5461
 	SpeedoMaxDegree=56000
-	SpeedoMaxSpeed=3800
+	SpeedoMaxSpeed=2600
 	EngineMaxRPM=2600
 	RotorRPMGaugeMax=2800
 
