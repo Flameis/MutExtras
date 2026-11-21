@@ -12,6 +12,10 @@
 //  - Bullets do not hurt the gun itself; rounds through the crew's places hit the crew.
 // The shell's start and direction come from the gun's laid elevation and facing (not the model's posed muzzle, which a
 // dedicated server does not keep up to date).
+// Once it has landed and stopped, the gun is emplaced: taken out of physics (fixed in place, PHYS_None) and turned
+// directly. Its facing (GunYaw) replicates like its elevation and every machine turns the model smoothly to it. (A
+// vehicle's physics state only reaches clients every 0.1 to 1 s, which made a turning gun jerk and drift from where the
+// server's gun pointed.) It goes back to physics when destroyed.
 //=============================================================================
 class ACVehicle_M102 extends ACVehicleWheeled
 	placeable;
@@ -24,9 +28,13 @@ var float					GunElevation;
 var float					ShownElevation;
 /** The gunner's keys this frame: + raises / swings right */
 var float					ElevateInput, TraverseInput;
-/** The yaw the gun is being swung to (unreal units, kept as a float so small steps add up exactly) */
-var float					LaidYaw;
-var bool					bSwinging;
+/** The gun's facing once emplaced (unreal units, a float so small steps add up exactly), set by the server */
+var float					GunYaw;
+/** The facing the model shows (follows GunYaw smoothly on clients) */
+var float					ShownYaw;
+/** Out of physics and fixed in place (after it has landed) */
+var bool					bEmplaced;
+var float					SpawnedAt;
 var SkelControlSingleBone	PitchControl;
 
 /** Where the barrel pivots (trunnion) and where the muzzle is from there with the barrel level, in the gun's frame */
@@ -36,6 +44,13 @@ var() vector				TrunnionOffset, MuzzleFromTrunnion;
 var AnimNodeSequence		GunAnim;
 var() float					FireAnimLength, ReloadAnimLength;
 
+/** The loader's round: shown in the loader figure's right hand while the load animation carries it */
+var() StaticMeshComponent	LoaderShell;
+var VehicleCrewProxy		LoaderShellOn;
+/** The load animation, and when in it (fractions of its length) the round is picked up and goes into the breech */
+var() name					LoadAnim;
+var() float					ShellPickUp, ShellInBreech;
+
 /** Firing effects */
 var() ParticleSystem		MuzzleBlast;
 var() float					MuzzleBlastScale;
@@ -44,7 +59,7 @@ var() AkEvent				FireBoom;
 replication
 {
 	if( bNetDirty )
-		GunElevation;
+		GunElevation, GunYaw, bEmplaced;
 }
 
 simulated function PostBeginPlay()
@@ -54,6 +69,7 @@ simulated function PostBeginPlay()
 	if( Role == ROLE_Authority )
 		GunElevation = StartElevation;
 	ShownElevation = GunElevation;
+	SpawnedAt = WorldInfo.TimeSeconds;
 }
 
 simulated event PostInitAnimTree(SkeletalMeshComponent SkelComp)
@@ -65,6 +81,57 @@ simulated event PostInitAnimTree(SkeletalMeshComponent SkelComp)
 	GunAnim = AnimNodeSequence(Mesh.FindAnimNode('Anim'));
 	PitchControl = SkelControlSingleBone(Mesh.FindSkelControl('GunPitch'));
 	ShowElevation(GunElevation);
+}
+
+/** With nobody in the loader's seat, a stand-in in the gunner's uniform does the loading */
+simulated function ROPawn CrewFigureLook(int Seat)
+{
+	local ROPawn Look;
+
+	Look = super.CrewFigureLook(Seat);
+	if( Look == none && Seat == 1 )
+		Look = super.CrewFigureLook(0);
+	return Look;
+}
+
+/** The loader figure loads the next round over the reload time, the round in his hand from pick-up to breech */
+simulated function PlayLoading(float Interval)
+{
+	local float Rate, Length;
+	local AnimSequence Seq;
+
+	if( CrewFigures[1] == none || CrewFigures[1].bIsMeshHidden )
+		return;
+	Seq = CrewFigures[1].Mesh.FindAnimSequence(LoadAnim);
+	Length = Seq != none ? Seq.SequenceLength : 5.2;
+	Rate = Length / FMax(0.5, Interval - 0.2);
+	PlayCrewFigureAction(1, LoadAnim, Rate);
+	if( LoaderShell != none )
+	{
+		if( LoaderShellOn != CrewFigures[1] )
+		{
+			if( LoaderShellOn != none && LoaderShellOn.Mesh != none )
+				LoaderShellOn.Mesh.DetachComponent(LoaderShell);
+			CrewFigures[1].Mesh.AttachComponent(LoaderShell, 'CHR_RArmPalm');
+			LoaderShell.SetLightEnvironment(LightEnvironment);
+			LoaderShellOn = CrewFigures[1];
+		}
+		LoaderShell.SetHidden(true);
+		SetTimer(ShellPickUp * Length / Rate, false, 'ShowLoaderShell');
+		SetTimer(ShellInBreech * Length / Rate, false, 'HideLoaderShell');
+	}
+}
+
+simulated function ShowLoaderShell()
+{
+	if( LoaderShell != none && LoaderShellOn != none && !LoaderShellOn.bIsMeshHidden )
+		LoaderShell.SetHidden(false);
+}
+
+simulated function HideLoaderShell()
+{
+	if( LoaderShell != none )
+		LoaderShell.SetHidden(true);
 }
 
 /** Someone is in the loader's seat */
@@ -86,7 +153,8 @@ simulated function SetInputs(float InForward, float InStrafe, float InUp)
 		InStrafe = ScriptedStrafe;
 	}
 	ElevateInput = FClamp(InForward, -1.0, 1.0);
-	TraverseInput = FClamp(InStrafe, -1.0, 1.0);
+	// vehicles get D as negative strafe (it steers a car right); here it swings the gun right
+	TraverseInput = FClamp(-InStrafe, -1.0, 1.0);
 	super.SetInputs(0.0, 0.0, 0.0);
 }
 
@@ -98,15 +166,71 @@ simulated event Tick(float DeltaTime)
 		return;
 	if( Role == ROLE_Authority )
 	{
+		if( !bEmplaced && Physics == PHYS_RigidBody && WorldInfo.TimeSeconds - SpawnedAt > 1.5 && VSize(Velocity) < 5.0 )
+			Emplace();
 		LayGun(DeltaTime);
 		ShownElevation = GunElevation;
+		ShownYaw = GunYaw;
 	}
 	else
 	{
-		// smoothly towards the elevation as it arrives over the network
+		// smoothly towards the elevation and facing as they arrive over the network
 		ShownElevation += FClamp(GunElevation - ShownElevation, -2.0 * ElevationRate * DeltaTime, 2.0 * ElevationRate * DeltaTime);
+		if( bEmplaced )
+		{
+			if( Abs(NormalizeRotAxis(int(GunYaw - ShownYaw))) > 8192 )
+				ShownYaw = GunYaw;
+			else
+				ShownYaw += FClamp(NormalizeRotAxis(int(GunYaw - ShownYaw)), -2.0 * TraverseRate * DegToUnrRot * DeltaTime, 2.0 * TraverseRate * DegToUnrRot * DeltaTime);
+			FaceYaw(ShownYaw);
+		}
 	}
 	ShowElevation(ShownElevation);
+}
+
+/** Landed and stopped: fix it in place and turn it directly from now on */
+function Emplace()
+{
+	GunYaw = Rotation.Yaw;
+	ShownYaw = GunYaw;
+	bEmplaced = true;
+	Velocity = vect(0,0,0);
+	SetPhysics(PHYS_None);
+}
+
+simulated function FaceYaw(float Yaw)
+{
+	local rotator R;
+
+	R = Rotation;
+	if( R.Yaw == int(Yaw) )
+		return;
+	R.Yaw = int(Yaw);
+	SetRotation(R);
+}
+
+/** Swinging past someone pushes them aside (a fixed vehicle moving slowly into a pawn would otherwise crush it) */
+event bool EncroachingOn(Actor Other)
+{
+	local Pawn P;
+	local vector Push;
+
+	P = Pawn(Other);
+	if( P == none || Vehicle(Other) != none )
+		return super.EncroachingOn(Other);
+	Push = Normal(P.Location - Location) * 200;
+	Push.Z = 100;
+	P.AddVelocity(Push, Location, class'DamageType');
+	return false;
+}
+
+function bool Died(Controller Killer, class<DamageType> DamageType, vector HitLocation)
+{
+	// a wreck is a physics object again
+	if( Physics != PHYS_RigidBody )
+		SetPhysics(PHYS_RigidBody);
+	bEmplaced = false;
+	return super.Died(Killer, DamageType, HitLocation);
 }
 
 function LayGun(float DeltaTime)
@@ -117,19 +241,15 @@ function LayGun(float DeltaTime)
 		return;
 	if( ElevateInput != 0.0 )
 		GunElevation = FClamp(GunElevation + ElevateInput * ElevationRate * DeltaTime, MinElevation, MaxElevation);
-	if( TraverseInput == 0.0 )
-	{
-		bSwinging = false;
+	if( TraverseInput == 0.0 || !bEmplaced )
 		return;
-	}
-	if( !bSwinging )
-		LaidYaw = Rotation.Yaw;
-	bSwinging = true;
-	LaidYaw += TraverseInput * TraverseRate * DegToUnrRot * DeltaTime;
+	GunYaw += TraverseInput * TraverseRate * DegToUnrRot * DeltaTime;
 	R = Rotation;
-	R.Yaw = int(LaidYaw);
-	Mesh.SetRBRotation(R);
+	R.Yaw = int(GunYaw);
 	SetRotation(R);
+	// blocked (the trail against a wall): stay where it got to
+	if( Rotation.Yaw != R.Yaw )
+		GunYaw = Rotation.Yaw;
 }
 
 simulated function ShowElevation(float Degrees)
@@ -252,6 +372,7 @@ simulated function VehicleWeaponFireEffects(vector HitLocation, int SeatIndex)
 		return;
 	PlayGunAnim('Fire', 1.0);
 	SetTimer(FireAnimLength, false, 'StartReloadAnim');
+	PlayLoading(HasLoader() ? class'ACVWeap_M102'.default.LoadedFireInterval : class'ACVWeap_M102'.default.FireInterval[0]);
 	MuzzleLocationAndRotation(L, R);
 	if( MuzzleBlast != none && WorldInfo.MyEmitterPool != none )
 	{
@@ -301,7 +422,7 @@ defaultproperties
 	BodyFriction=-1.0
 
 	MinElevation=-5.0
-	MaxElevation=70.0
+	MaxElevation=87.13	// 100 m (range = 1000 m * sin(2 x elevation))
 	ElevationRate=6.0
 	TraverseRate=12.0
 	StartElevation=58.5
@@ -355,9 +476,28 @@ defaultproperties
 
 	EngineSoundEvent=none
 
+	// ---- Crew figures: the gunner sits by the sight, the loader astride the trail behind the breech (both visible to
+	// their own players too: the seat cameras are clear of the figures). Poses from RO2's Panzer IV crew.
+	bShowOwnCrewFigure=true
+	CrewSpots(0)=(Anim=Gunner_Close_Idle,Bone=Carriage,Offset=(X=-46,Y=63,Z=0),Yaw=0)
+	CrewSpots(1)=(Anim=Loader_idle,Bone=Carriage,Offset=(X=-85,Y=-22,Z=8),Yaw=0)
+	LoadAnim=Loader_Load
+	ShellPickUp=0.12
+	ShellInBreech=0.72
+	Begin Object Class=StaticMeshComponent Name=LoaderShellMesh
+		StaticMesh=StaticMesh'WP_VN_3rd_Projectile.Mesh.M79_Projectile'
+		Scale=2.6
+		HiddenGame=true
+		CastShadow=false
+		CollideActors=false
+		BlockActors=false
+		BlockRigidBody=false
+	End Object
+	LoaderShell=LoaderShellMesh
+
 	MuzzleBlast=ParticleSystem'FX_VN_Weapons.MuzzleFlashes.FX_VN_RPG_1stP_3rdP_frontblast'
 	MuzzleBlastScale=2.5
-	FireBoom=AkEvent'WW_CMD_Artillery.Play_CMD_Artillery_Init_Fire'
+	FireBoom=AkEvent'WW_EXP_M18Claymore.Play_EXP_M18Claymore_Explosion'
 
 	// ---- Seats: the gunner (the gun) and the loader. The crew is hidden; each views from a camera socket.
 	CrewAnimSet=AnimSet'VH_VN_US_OH6.Anim.CHR_OH6_anims'

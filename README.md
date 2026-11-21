@@ -200,8 +200,8 @@ The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies o
 The game's invert-pitch option for aircraft works for the plane too.
 
 **Flying it.**
-- **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull back gently at about 85 km/h and it flies.
-- **In the air:** with the throttle at about 70% and hands off, it cruises at about 150 km/h and holds its height. Top speed is about 185 km/h level; diving takes it faster.
+- **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull back gently at about 60 km/h and it flies.
+- **In the air:** with the throttle at about 70% and hands off, it cruises at about 90 km/h and holds its height. Top speed is about 120 km/h level; diving takes it up to about 185 km/h. It stalls below about 55 km/h.
 - **Turning:** roll into a bank and pull back a little. The rudder alone turns it slowly.
 - **Stalling:** fly too slowly or pull too hard and the wing stops lifting: the nose drops and the controls go soft until it picks up speed again.
 - **Landing and stopping:** come in slowly with the nose a little up. On the ground, close the throttle fully (hold Left Ctrl) and the brakes stop it.
@@ -219,7 +219,7 @@ The 1950s Plymouth sedan that stands as scenery on many maps, as a car you can d
 
 **Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras Plymouth sedan (car)**). The Builder's rules decide who may place one.
 
-**Who can use it.** Anyone. The first person to get into an empty car makes it their team's car until it is empty again; only that team can get in (and sees the prompt to get in) while someone is inside. There are four seats: the driver, the front passenger and two in the back. Use the car next to a door to take that door's seat. You sit hidden inside and look out from your seat; move the mouse to look around.
+**Who can use it.** Anyone. The first person to get into an empty car makes it their team's car until it is empty again; only that team can get in (and sees the prompt to get in) while someone is inside. There are four seats: the driver, the front passenger and two in the back. Use the car next to a door to take that door's seat. You look out from your seat; move the mouse to look around. Others see everyone in the car through the windows, each in their own uniform (you don't see your own body).
 
 **Driving.** The normal vehicle keys.
 
@@ -242,21 +242,23 @@ The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew ca
 
 **Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M102 howitzer (artillery)**). The Builder's rules decide who may place one.
 
-**The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. The crew is hidden and looks out from beside the breech; move the mouse to look around. Leaving puts you beside your own side of the gun.
+**The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. Each crewman looks out from beside the breech; move the mouse to look around. Leaving puts you beside your own side of the gun.
+
+**The crew at work.** Everyone, the crew included, sees the crew in their own uniforms: the gunner sitting by the sight, the loader astride the trail behind the breech. Each time the gun fires, the loader picks up the next round, carries it to the breech and rams it home, taking the whole reload time to do it. With nobody in the loader's seat a stand-in crewman, dressed like the gunner, does the loading.
 
 **Laying and firing.** The gunner lays the gun with the movement keys; the mouse only looks around, so you never have to look up into the sky to aim.
 
 | Key (default) | What it does |
 | :--- | :--- |
 | W / S | Raise and lower the barrel (6 degrees a second) |
-| A / D | Swing the whole gun left and right (12 degrees a second, all the way round if needed) |
+| A / D | Swing the whole gun left and right (12 degrees a second, all the way round if needed). Once it has landed the gun stands fixed on its firing base; swinging it pushes aside anyone in the way |
 | Left click | Fire |
 | Aim key (right click) | Zoom in |
 | Mouse | Look around (does not move the gun) |
 
 - The gunner's screen shows the barrel's elevation, the range it gives on level ground, and the shells left.
-- The barrel goes from 5 degrees below level to 70 degrees above. It starts raised at 58.5 degrees and stays where it was laid when the crew leaves.
-- Range: 1000 m at 45 degrees, the longest it reaches. Lower the barrel for shorter: about 100 m at 3 degrees. Above 45 degrees the range shortens again, on a steeper fall. The readout assumes level ground; aiming uphill falls short, downhill goes long.
+- The barrel goes from 5 degrees below level to 87 degrees above. It starts raised at 58.5 degrees and stays where it was laid when the crew leaves.
+- Range: 1000 m at 45 degrees, the longest it reaches. Lower the barrel for shorter (about 100 m at 3 degrees) or raise it for shorter on a steep fall (100 m with the barrel all the way up). The readout assumes level ground; aiming uphill falls short, downhill goes long.
 - Shells leave from the end of the barrel, fly a true arc with no air drag, and burst on impact like a commander's artillery round. A shell arms 5 m from the muzzle; one that hits something closer is a dud.
 - 40 shells. A round takes 6 seconds to load with only a gunner, 3.5 seconds with someone in the loader's seat.
 

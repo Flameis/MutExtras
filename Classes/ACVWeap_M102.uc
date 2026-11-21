@@ -37,6 +37,8 @@ defaultproperties
 	RoundsPerShot(0)=1
 	AmmoDisplayNames(0)="HE"
 	FireCameraAnim(0)=none
+	// the server fires the shell (from its own gun's elevation and facing), not the gunner's game
+	FireModeCanUseClientSideHitDetection(0)=false
 
 	// No second fire mode
 	FiringStatesArray(1)=none
