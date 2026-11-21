@@ -190,8 +190,8 @@ The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies o
 
 | Key (default) | What it does |
 | :--- | :--- |
-| W / S | Nose down / nose up. The keys set how hard the wing works: full back is just past the stall |
-| Mouse up and down | Nose up and down while you move the mouse |
+| W / S | Nose up / nose down (pitch is inverted from the helicopters'). The keys set how hard the wing works: full up is just past the stall |
+| Mouse down and up | Nose up and down while you move the mouse (also inverted) |
 | A / D, or mouse left and right | Roll left and right. Let go and the wings slowly come level |
 | Q / E | Rudder: nose left and right. On the ground it steers with the tail wheel |
 | Space / Left Ctrl | Throttle up and down. It stays where you leave it |
@@ -200,8 +200,8 @@ The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies o
 The game's invert-pitch option for aircraft works for the plane too.
 
 **Flying it.**
-- **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull back gently at about 60 km/h and it flies.
-- **In the air:** with the throttle at about 70% and hands off, it cruises at about 90 km/h and holds its height. Top speed is about 120 km/h level; diving takes it up to about 185 km/h. It stalls below about 55 km/h.
+- **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull the nose up gently at about 60 km/h and it flies.
+- **In the air:** hands off, it trims itself to hold its height, so the throttle sets the speed: about 95 km/h at 70%, about 120 km/h flat out. Diving takes it up to about 185 km/h. It stalls below about 55 km/h.
 - **Turning:** roll into a bank and pull back a little. The rudder alone turns it slowly.
 - **Stalling:** fly too slowly or pull too hard and the wing stops lifting: the nose drops and the controls go soft until it picks up speed again.
 - **Landing and stopping:** come in slowly with the nose a little up. On the ground, close the throttle fully (hold Left Ctrl) and the brakes stop it.
@@ -244,7 +244,7 @@ The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew ca
 
 **The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. Each crewman looks out from beside the breech; move the mouse to look around. Leaving puts you beside your own side of the gun.
 
-**The crew at work.** Everyone, the crew included, sees the crew in their own uniforms: the gunner sitting by the sight, the loader astride the trail behind the breech. Each time the gun fires, the loader picks up the next round, carries it to the breech and rams it home, taking the whole reload time to do it. With nobody in the loader's seat a stand-in crewman, dressed like the gunner, does the loading.
+**The crew at work.** Everyone, the crew included, sees the crew in their own uniforms: the gunner sitting by the sight, the loader standing behind the breech, to the right of the barrel. Each time the gun fires, the barrel dips level, the loader picks up the next round, carries it to the breech and rams it home along the barrel, the breech closes, and the barrel goes back up to where it was laid, all within the reload time. The aim is not affected. With nobody in the loader's seat a stand-in crewman, dressed like the gunner, does the loading.
 
 **Laying and firing.** The gunner lays the gun with the movement keys; the mouse only looks around, so you never have to look up into the sky to aim.
 

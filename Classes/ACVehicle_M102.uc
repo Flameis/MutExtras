@@ -51,6 +51,12 @@ var VehicleCrewProxy		LoaderShellOn;
 var() name					LoadAnim;
 var() float					ShellPickUp, ShellInBreech;
 
+/** Loading: the barrel dips to LoadElevation for the loader to ram the round in level, then goes back to where it was
+ * laid (only the model: the aim is unchanged). Fractions of the reload (after the recoil) when the dip is complete and
+ * when the ram is over (the breech closes then and the barrel rises). */
+var() float					LoadElevation, LoadDipDone, LoadRamDone;
+var float					LoadingStarted, LoadingInterval;
+
 /** Firing effects */
 var() ParticleSystem		MuzzleBlast;
 var() float					MuzzleBlastScale;
@@ -185,7 +191,31 @@ simulated event Tick(float DeltaTime)
 			FaceYaw(ShownYaw);
 		}
 	}
-	ShowElevation(ShownElevation);
+	ShowElevation(LoadingPose(ShownElevation));
+}
+
+/** The elevation the model shows during a reload: down to the loading angle and back up in time for the next round */
+simulated function float LoadingPose(float Laid)
+{
+	local float T, Usable, Down, Up, W;
+
+	if( LoadingInterval <= 0.0 )
+		return Laid;
+	T = WorldInfo.TimeSeconds - LoadingStarted;
+	Usable = LoadingInterval - 0.2;
+	Down = LoadDipDone * Usable;
+	Up = LoadRamDone * Usable;
+	if( T <= FireAnimLength || T >= LoadingInterval - 0.1 )
+		W = 0.0;
+	else if( T < Down )
+		W = (T - FireAnimLength) / FMax(0.1, Down - FireAnimLength);
+	else if( T < Up )
+		W = 1.0;
+	else
+		W = 1.0 - (T - Up) / FMax(0.1, LoadingInterval - 0.1 - Up);
+	W = FClamp(W, 0.0, 1.0);
+	W = W * W * (3.0 - 2.0 * W);
+	return Laid + (LoadElevation - Laid) * W;
 }
 
 /** Landed and stopped: fix it in place and turn it directly from now on */
@@ -349,9 +379,15 @@ simulated function DisplayHud(ROHud Hud, Canvas Canvas, optional int SeatIndex)
 static function string FormatTenths(float V)
 {
 	local int T;
+	local string Sign;
 
 	T = Round(V * 10.0);
-	return (T < 0 ? "-" : "")$(Abs(T) / 10)$"."$(Abs(T) % 10);
+	if( T < 0 )
+	{
+		Sign = "-";
+		T = -T;
+	}
+	return Sign$string(T / 10)$"."$string(T - (T / 10) * 10);
 }
 
 /** The prompt shows the gunner's seat as a gunner's */
@@ -370,9 +406,11 @@ simulated function VehicleWeaponFireEffects(vector HitLocation, int SeatIndex)
 
 	if( SeatIndex != 0 )
 		return;
+	LoadingInterval = HasLoader() ? class'ACVWeap_M102'.default.LoadedFireInterval : class'ACVWeap_M102'.default.FireInterval[0];
+	LoadingStarted = WorldInfo.TimeSeconds;
 	PlayGunAnim('Fire', 1.0);
 	SetTimer(FireAnimLength, false, 'StartReloadAnim');
-	PlayLoading(HasLoader() ? class'ACVWeap_M102'.default.LoadedFireInterval : class'ACVWeap_M102'.default.FireInterval[0]);
+	PlayLoading(LoadingInterval);
 	MuzzleLocationAndRotation(L, R);
 	if( MuzzleBlast != none && WorldInfo.MyEmitterPool != none )
 	{
@@ -391,8 +429,9 @@ simulated function StartReloadAnim()
 
 	if( Health <= 0 )
 		return;
-	Interval = HasLoader() ? class'ACVWeap_M102'.default.LoadedFireInterval : class'ACVWeap_M102'.default.FireInterval[0];
-	PlayGunAnim('Reload', ReloadAnimLength / FMax(0.5, Interval - FireAnimLength - 0.2));
+	Interval = LoadingInterval > 0.0 ? LoadingInterval : class'ACVWeap_M102'.default.FireInterval[0];
+	// the breech starts closing (70% of the Reload animation) as the loader finishes ramming the round
+	PlayGunAnim('Reload', 0.70 * ReloadAnimLength / FMax(0.3, LoadRamDone * (Interval - 0.2) - FireAnimLength));
 }
 
 simulated function PlayGunAnim(name Sequence, float Rate)
@@ -476,14 +515,20 @@ defaultproperties
 
 	EngineSoundEvent=none
 
-	// ---- Crew figures: the gunner sits by the sight, the loader astride the trail behind the breech (both visible to
-	// their own players too: the seat cameras are clear of the figures). Poses from RO2's Panzer IV crew.
+	// ---- Crew figures: the gunner sits by the sight, the loader stands behind the breech (both visible to their own
+	// players too: the seat cameras are clear of the figures). Poses from RO2's Panzer IV crew, the loader's stood up.
 	bShowOwnCrewFigure=true
 	CrewSpots(0)=(Anim=Gunner_Close_Idle,Bone=Carriage,Offset=(X=-46,Y=63,Z=0),Yaw=0)
-	CrewSpots(1)=(Anim=Loader_idle,Bone=Carriage,Offset=(X=-85,Y=-22,Z=8),Yaw=0)
-	LoadAnim=Loader_Load
+	// the loader stands behind the breech to the right of the bore, turned 40 degrees left, so his ram goes along the bore
+	// (placement solved in Blender: his hands meet at the breech at the ram; Src\VehicleWork\crewanim.py, build_howitzer.py)
+	CrewFigureAnimSet=AnimSet'MutExtrasVehicles.M102.M102_Crew'
+	CrewSpots(1)=(Anim=M102_Loader_Idle,Bone=Carriage,Offset=(X=-71.6,Y=29,Z=-1),Yaw=-7282)
+	LoadAnim=M102_Loader_Load
 	ShellPickUp=0.12
-	ShellInBreech=0.72
+	ShellInBreech=0.82
+	LoadElevation=0.0
+	LoadDipDone=0.6
+	LoadRamDone=0.87
 	Begin Object Class=StaticMeshComponent Name=LoaderShellMesh
 		StaticMesh=StaticMesh'WP_VN_3rd_Projectile.Mesh.M79_Projectile'
 		Scale=2.6
