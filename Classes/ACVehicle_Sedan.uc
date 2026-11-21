@@ -57,13 +57,13 @@ defaultproperties
 	TimeTilSecondaryVehicleExplosion=0
 	bHasTurretExplosion=false
 
-	// ---- Sound: a piston engine (the recon plane's: the game has no car engine sound)
+	// ---- Sound: the game's only ground engine sound, the idling diesel placed on maps as ambience (a loop)
 	Begin Object Class=AkComponent Name=SedanEngineSound
 		bStopWhenOwnerDestroyed=true
 	End Object
 	EngineSound=SedanEngineSound
 	Components.Add(SedanEngineSound)
-	EngineSoundEvent=AkEvent'WW_CMD_Recon.Play_CMD_Recon_Engine_Loop'
+	EngineSoundEvent=AkEvent'WW_ENV_Shared.Play_ENV_Diesel_Idle'
 	EngineStartOffsetSecs=0.3
 	EngineStopOffsetSecs=0.5
 
@@ -130,6 +130,14 @@ defaultproperties
 				GunClass=none,
 				MuzzleFlashLightClass=(none, none)
 				)}
+
+	// ---- Crew figures, seen through the windows by others (your own is hidden: the seat camera is at its head).
+	// Poses from RO2's Panzer IV crew: the driver's, and the commander's seated pose for passengers.
+	bShowOwnCrewFigure=false
+	CrewSpots(0)=(Anim=Driver_close_idle,Bone=Chassis,Offset=(X=-97,Y=37,Z=-8),Yaw=0)
+	CrewSpots(1)=(Anim=Com_close_idle,Bone=Chassis,Offset=(X=19,Y=-20,Z=-15),Yaw=0)
+	CrewSpots(2)=(Anim=Com_close_idle,Bone=Chassis,Offset=(X=-31,Y=-20,Z=-15),Yaw=0)
+	CrewSpots(3)=(Anim=Com_close_idle,Bone=Chassis,Offset=(X=-31,Y=20,Z=-15),Yaw=0)
 
 	SeatProxies.Empty
 	SeatProxies(0)={(SeatIndex=0,PositionIndex=0,bExposedToRain=false)}

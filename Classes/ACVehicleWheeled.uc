@@ -50,6 +50,24 @@ var PhysicalMaterial		BodyMaterial;
  * because the game's automatic search starts at the origin, which sits near the ground, and often finds nothing. */
 var() byte					SeatExit[8];
 
+/** Crew figures: per seat, the pose (an animation in CrewFigureAnimSet; none for no figure), the bone it sits on and
+ * where (the animation's origin, in the bone's frame) */
+struct ACCrewSpot
+{
+	var name		Anim;
+	var name		Bone;
+	var vector		Offset;
+	var int			Yaw;
+};
+var() ACCrewSpot			CrewSpots[8];
+var() AnimSet				CrewFigureAnimSet;
+/** Show this machine's own player's figure too (where the seat camera is clear of the figure's head) */
+var() bool					bShowOwnCrewFigure;
+var VehicleCrewProxy		CrewFigures[8];
+var ROPawn					CrewFigureOf[8];
+var int						CrewActionSeat;
+var float					NextCrewUpdate;
+
 /** Tests drive with these instead of the player's input */
 var bool					bScriptedInputs;
 var float					ScriptedForward, ScriptedStrafe;
@@ -269,6 +287,11 @@ simulated event Tick(float DeltaTime)
 
 	if( AirborneGravity > 0.0 && Health > 0 && Physics == PHYS_RigidBody && !AllWheelsOnGround() )
 		PullDown(AirborneGravity);
+	if( WorldInfo.NetMode != NM_DedicatedServer && WorldInfo.TimeSeconds >= NextCrewUpdate )
+	{
+		NextCrewUpdate = WorldInfo.TimeSeconds + 0.25;
+		UpdateCrewFigures();
+	}
 
 	if( WorldInfo.NetMode != NM_DedicatedServer )
 	{
@@ -297,6 +320,140 @@ simulated function PullDown(float Accel)
 	Body = Mesh.GetRootBodyInstance();
 	if( Body != none )
 		Mesh.AddForce(vect(0,0,-1) * Body.GetBodyMass() * Accel / 50.0);
+}
+
+// =====================================================================================================================
+// Crew figures: each occupied seat shows a figure in its occupant's uniform, playing a crew pose (not on servers)
+// =====================================================================================================================
+
+/** The pawn whose uniform a seat's figure wears (none: no figure) */
+simulated function ROPawn CrewFigureLook(int Seat)
+{
+	return ROPawn(SeatOccupant(Seat));
+}
+
+/** Who sits in a seat, as any machine sees it */
+simulated function Pawn SeatOccupant(int Seat)
+{
+	local ROWeaponPawn WP;
+
+	if( Seat == 0 )
+		return Driver;
+	foreach DynamicActors(class'ROWeaponPawn', WP)
+		if( WP.MyVehicle == self && WP.MySeatIndex == Seat )
+			return WP.Driver;
+	return none;
+}
+
+/** This machine's player sits in the seat */
+simulated function bool IsLocalSeat(int Seat)
+{
+	local PlayerController PC;
+
+	PC = GetALocalPlayerController();
+	if( PC == none || PC.Pawn == none )
+		return false;
+	if( Seat == 0 )
+		return PC.Pawn == self;
+	return ROWeaponPawn(PC.Pawn) != none && ROWeaponPawn(PC.Pawn).MyVehicle == self && ROWeaponPawn(PC.Pawn).MySeatIndex == Seat;
+}
+
+simulated function UpdateCrewFigures()
+{
+	local int i;
+	local ROPawn Look;
+
+	for( i = 0; i < ArrayCount(CrewSpots) && i < Seats.Length; i++ )
+	{
+		if( CrewSpots[i].Anim == '' )
+			continue;
+		Look = (Health > 0) ? CrewFigureLook(i) : none;
+		if( Look != none && IsLocalSeat(i) && !bShowOwnCrewFigure )
+			Look = none;
+		if( Look == none )
+		{
+			if( CrewFigures[i] != none && !CrewFigures[i].bIsMeshHidden )
+				CrewFigures[i].HideMesh(true);
+			CrewFigureOf[i] = none;
+			continue;
+		}
+		if( CrewFigures[i] == none )
+			CrewFigures[i] = SpawnCrewFigure(i);
+		if( CrewFigures[i] == none )
+			continue;
+		if( CrewFigureOf[i] != Look )
+		{
+			CrewFigureOf[i] = Look;
+			CrewFigures[i].ReplaceProxyMeshWithPawn(Look);
+			CrewFigures[i].Mesh.AnimSets[0] = CrewFigureAnimSet;
+			CrewFigures[i].SetVisibilityToExterior();
+			CrewFigures[i].HideMesh(false);
+			CrewFigures[i].PlayFullBodyAnimation(CrewSpots[i].Anim, 0.0, true);
+		}
+		else if( CrewFigures[i].bIsMeshHidden )
+			CrewFigures[i].HideMesh(false);
+	}
+}
+
+simulated function VehicleCrewProxy SpawnCrewFigure(int Seat)
+{
+	local VehicleCrewProxy F;
+	local rotator R;
+
+	F = Spawn(class'VehicleCrewProxy', self);
+	if( F == none )
+		return none;
+	F.MyVehicle = self;
+	F.SeatProxyIndex = Min(Seat, SeatProxies.Length - 1);
+	F.Mesh.SetShadowParent(Mesh);
+	F.SetLightEnvironment(LightEnvironment);
+	F.SetCollision(false, false);
+	F.bCollideWorld = false;
+	F.SetBase(none);
+	F.SetHardAttach(true);
+	F.SetLocation(Location);
+	F.SetPhysics(PHYS_None);
+	F.SetBase(self,, Mesh, CrewSpots[Seat].Bone);
+	F.SetRelativeLocation(CrewSpots[Seat].Offset);
+	R.Yaw = CrewSpots[Seat].Yaw;
+	F.SetRelativeRotation(R);
+	return F;
+}
+
+/** Plays a one-off animation on a seat's figure at a rate, then goes back to its pose */
+simulated function PlayCrewFigureAction(int Seat, name Anim, float Rate)
+{
+	local VehicleCrewProxy F;
+	local float Length;
+
+	if( Seat < 0 || Seat >= ArrayCount(CrewFigures) )
+		return;
+	F = CrewFigures[Seat];
+	if( F == none || F.bIsMeshHidden || F.FullBodySequencePlayerNode == none || F.FullBodyBlendNode == none )
+		return;
+	F.FullBodyBlendNode.SetBlendTarget(1.0, 0.15);
+	F.FullBodySequencePlayerNode.SetAnim(Anim);
+	F.FullBodySequencePlayerNode.PlayAnim(false, Rate, 0.0);
+	Length = F.FullBodySequencePlayerNode.AnimSeq != none ? F.FullBodySequencePlayerNode.AnimSeq.SequenceLength : 1.0;
+	CrewActionSeat = Seat;
+	// back to the pose a moment before the action ends (its end would blend the figure out of the full-body animation)
+	SetTimer(FMax(0.1, Length / FMax(Rate, 0.01) - 0.15), false, 'EndCrewFigureAction');
+}
+
+simulated function EndCrewFigureAction()
+{
+	if( CrewActionSeat >= 0 && CrewFigures[CrewActionSeat] != none && !CrewFigures[CrewActionSeat].bIsMeshHidden )
+		CrewFigures[CrewActionSeat].PlayFullBodyAnimation(CrewSpots[CrewActionSeat].Anim, 0.15, true);
+}
+
+simulated event Destroyed()
+{
+	local int i;
+
+	for( i = 0; i < ArrayCount(CrewFigures); i++ )
+		if( CrewFigures[i] != none )
+			CrewFigures[i].Destroy();
+	super.Destroyed();
 }
 
 // =====================================================================================================================
@@ -473,6 +630,8 @@ defaultproperties
 	bTeamLocked=false
 	bOpenVehicle=true
 	bInfantryCanUse=true
+	CrewActionSeat=-1
+	CrewFigureAnimSet=AnimSet'CHR_Playeranim_Master.Anim.CHR_Panzer4G_Anim_Master'
 	Health=400
 
 	DoorSwingTime=0.35
