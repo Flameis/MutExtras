@@ -16,6 +16,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 10. Works with other mods
 11. Engineer fortifications
 12. The Bird Dog plane
+13. The Plymouth sedan
 
 ---
 
@@ -32,6 +33,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Quality-of-life fixes | Sound, HUD, map icon and vehicle fixes |
 | Free look | Hold a key to look around without moving your aim, like Arma or Squad, with your own body visible below you |
 | Bird Dog plane | The O-1 Bird Dog spotter plane as an aircraft anyone can fly, with a plane's handling |
+| Plymouth sedan | A 1950s civilian car anyone can drive, with room for four (in development) |
 
 ## 2. Roles and loadouts
 
@@ -207,3 +209,25 @@ The game's invert-pitch option for aircraft works for the plane too.
 
 **On the map and HUD.** It shows on the map and HUD as one of the team's aircraft. The HUD's damage picture is the Loach's until the plane has one of its own.
 
+## 13. The Plymouth sedan
+
+*In development.*
+
+The 1950s Plymouth sedan that stands as scenery on many maps, as a car you can drive. It is built from the scenery car's own parts, in blue paint. Its doors open as people get in and out, its wheels turn, steer and ride on springs, and it burns out to the rusted, burnt version of the car when destroyed.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras Plymouth sedan (car)**). The Builder's rules decide who may place one.
+
+**Who can use it.** Anyone. The first person to get into an empty car makes it their team's car until it is empty again; only that team can get in (and sees the prompt to get in) while someone is inside. There are four seats: the driver, the front passenger and two in the back. Use the car next to a door to take that door's seat. You sit hidden inside and look out from your seat; move the mouse to look around.
+
+**Driving.** The normal vehicle keys.
+
+| Key (default) | What it does |
+| :--- | :--- |
+| W | Accelerate |
+| S | Brake, then reverse |
+| A / D | Steer left and right |
+| Mouse | Look around from your seat |
+
+It is rear-wheel drive, picks up speed gently and tops out at about 60 km/h. It is held down hard whenever a wheel leaves the ground, so bumps don't throw it into the air.
+
+**Damage.** Unlike military vehicles, rifles, machine guns and grenades damage it (as much as they damage a helicopter). Rounds through the windows or doors can hit whoever sits there. Enough hits to the engine, under the bonnet, stop it: the car still steers and rolls but will not drive. Enough damage destroys it.
