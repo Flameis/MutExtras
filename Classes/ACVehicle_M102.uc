@@ -458,6 +458,8 @@ defaultproperties
 	CabinHitOccupantScale(0)=1.0
 	OccupantHitRadius=24.0
 	OccupantHitBelow=96.0
+	OccupantSockets(0)=GunnerBody
+	OccupantSockets(1)=LoaderBody
 	BodyFriction=-1.0
 
 	MinElevation=-5.0

@@ -40,6 +40,7 @@ var() name					CabinHitNames[2];		// named boxes whose hits can reach the occupa
 var() float					CabinHitOccupantScale[2];
 var() float					OccupantHitRadius;		// how close (sideways) to a seat's camera a hit must be to reach its occupant
 var() float					OccupantHitBelow;		// how far below the seat camera a hit still reaches its occupant
+var() name					OccupantSockets[8];		// per seat, where the occupant's head is when that is not the seat camera
 
 /** Friction of the body's collision while the vehicle is in one piece (below 0: the physics material's own). A low
  * value lets a car that scrapes a bump slide off it on its wheels instead of beaching. */
@@ -581,9 +582,9 @@ function HitOccupantNear(vector HitLocation, int Damage, Controller EventInstiga
 	for( i = 0; i < Seats.Length; i++ )
 	{
 		Occupant = (Seats[i].SeatPawn != none) ? Seats[i].SeatPawn.Driver : none;
-		if( Occupant == none || Occupant.Health <= 0 || Seats[i].CameraTag == '' )
+		if( Occupant == none || Occupant.Health <= 0 )
 			continue;
-		if( !Mesh.GetSocketWorldLocationAndRotation(Seats[i].CameraTag, SeatLoc, SeatRot) )
+		if( !Mesh.GetSocketWorldLocationAndRotation((i < ArrayCount(OccupantSockets) && OccupantSockets[i] != '') ? OccupantSockets[i] : Seats[i].CameraTag, SeatLoc, SeatRot) )
 			continue;
 		D = (HitLocation - SeatLoc) << Rotation;
 		if( Abs(D.X) <= OccupantHitRadius && Abs(D.Y) <= OccupantHitRadius && D.Z <= 15.0 && D.Z >= -OccupantHitBelow )
