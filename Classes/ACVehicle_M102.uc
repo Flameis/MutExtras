@@ -44,9 +44,13 @@ var() vector				TrunnionOffset, MuzzleFromTrunnion;
 var AnimNodeSequence		GunAnim;
 var() float					FireAnimLength, ReloadAnimLength;
 
-/** The loader's round: shown in the loader figure's right hand while the load animation carries it */
+/** The loader's round: shown between the loader figure's hands, nose towards the breech, while the load animation
+ * carries it (attached to the gun and moved each frame, so it never sits in one hand at an odd angle) */
 var() StaticMeshComponent	LoaderShell;
 var VehicleCrewProxy		LoaderShellOn;
+var bool					bLoaderShellAttached;
+/** Where the round goes in (the breech face with the barrel level), in the gun's frame */
+var() vector				BreechPoint;
 /** The load animation, and when in it (fractions of its length) the round is picked up and goes into the breech */
 var() name					LoadAnim;
 var() float					ShellPickUp, ShellInBreech;
@@ -114,14 +118,13 @@ simulated function PlayLoading(float Interval)
 	PlayCrewFigureAction(1, LoadAnim, Rate);
 	if( LoaderShell != none )
 	{
-		if( LoaderShellOn != CrewFigures[1] )
+		if( !bLoaderShellAttached )
 		{
-			if( LoaderShellOn != none && LoaderShellOn.Mesh != none )
-				LoaderShellOn.Mesh.DetachComponent(LoaderShell);
-			CrewFigures[1].Mesh.AttachComponent(LoaderShell, 'CHR_RArmPalm');
+			Mesh.AttachComponent(LoaderShell, 'Carriage');
 			LoaderShell.SetLightEnvironment(LightEnvironment);
-			LoaderShellOn = CrewFigures[1];
+			bLoaderShellAttached = true;
 		}
+		LoaderShellOn = CrewFigures[1];
 		LoaderShell.SetHidden(true);
 		SetTimer(ShellPickUp * Length / Rate, false, 'ShowLoaderShell');
 		SetTimer(ShellInBreech * Length / Rate, false, 'HideLoaderShell');
@@ -132,6 +135,19 @@ simulated function ShowLoaderShell()
 {
 	if( LoaderShell != none && LoaderShellOn != none && !LoaderShellOn.bIsMeshHidden )
 		LoaderShell.SetHidden(false);
+}
+
+/** The round sits between the loader's hands, nose towards the breech */
+simulated function UpdateLoaderShell()
+{
+	local vector Mid, Rel;
+
+	if( LoaderShellOn == none || LoaderShellOn.bDeleteMe )
+		return;
+	Mid = (LoaderShellOn.Mesh.GetBoneLocation('CHR_LArmPalm') + LoaderShellOn.Mesh.GetBoneLocation('CHR_RArmPalm')) * 0.5;
+	Rel = (Mid - Location) << Rotation;
+	LoaderShell.SetTranslation(Rel);
+	LoaderShell.SetRotation(rotator(BreechPoint - Rel));
 }
 
 simulated function HideLoaderShell()
@@ -192,6 +208,8 @@ simulated event Tick(float DeltaTime)
 		}
 	}
 	ShowElevation(LoadingPose(ShownElevation));
+	if( LoaderShell != none && !LoaderShell.HiddenGame )
+		UpdateLoaderShell();
 }
 
 /** The elevation the model shows during a reload: down to the loading angle and back up in time for the next round */
@@ -526,6 +544,7 @@ defaultproperties
 	CrewFigureAnimSet=AnimSet'MutExtrasVehicles.M102.M102_Crew'
 	CrewSpots(1)=(Anim=M102_Loader_Idle,Bone=Carriage,Offset=(X=-71.6,Y=29,Z=-1),Yaw=-7282)
 	LoadAnim=M102_Loader_Load
+	BreechPoint=(X=-52,Y=0,Z=57)
 	ShellPickUp=0.12
 	ShellInBreech=0.82
 	LoadElevation=0.0

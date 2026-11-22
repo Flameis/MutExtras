@@ -52,7 +52,9 @@ var PhysicalMaterial		BodyMaterial;
 var() byte					SeatExit[8];
 
 /** Crew figures: per seat, the pose (an animation in CrewFigureAnimSet; none for no figure), the bone it sits on and
- * where (the animation's origin, in the bone's frame) */
+ * where: the animation's origin in the bone's frame, as measured in Blender with the PSK/PSA add-on. In the game a
+ * figure stands 45 units lower than its attachment point and is turned a quarter turn clockwise against Blender
+ * (measured with THSuiteHowitzer), so SpawnCrewFigure adds CrewFigureLift and CrewFigureTurn. */
 struct ACCrewSpot
 {
 	var name		Anim;
@@ -64,6 +66,8 @@ var() ACCrewSpot			CrewSpots[8];
 var() AnimSet				CrewFigureAnimSet;
 /** Show this machine's own player's figure too (where the seat camera is clear of the figure's head) */
 var() bool					bShowOwnCrewFigure;
+var() float					CrewFigureLift;
+var() int					CrewFigureTurn;
 var VehicleCrewProxy		CrewFigures[8];
 var ROPawn					CrewFigureOf[8];
 var int						CrewActionSeat;
@@ -415,8 +419,8 @@ simulated function VehicleCrewProxy SpawnCrewFigure(int Seat)
 	F.SetLocation(Location);
 	F.SetPhysics(PHYS_None);
 	F.SetBase(self,, Mesh, CrewSpots[Seat].Bone);
-	F.SetRelativeLocation(CrewSpots[Seat].Offset);
-	R.Yaw = CrewSpots[Seat].Yaw;
+	F.SetRelativeLocation(CrewSpots[Seat].Offset + vect(0,0,1) * CrewFigureLift);
+	R.Yaw = CrewSpots[Seat].Yaw + CrewFigureTurn;
 	F.SetRelativeRotation(R);
 	return F;
 }
@@ -632,6 +636,8 @@ defaultproperties
 	bOpenVehicle=true
 	bInfantryCanUse=true
 	CrewActionSeat=-1
+	CrewFigureLift=45.0
+	CrewFigureTurn=16384
 	CrewFigureAnimSet=AnimSet'CHR_Playeranim_Master.Anim.CHR_Panzer4G_Anim_Master'
 	Health=400
 
