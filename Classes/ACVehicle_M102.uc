@@ -131,6 +131,14 @@ simulated function PlayLoading(float Interval)
 	}
 }
 
+/** The round in the loader's hands is drawn in the same layer as the gun and the crew */
+simulated function SetCrewDepth(ESceneDepthPriorityGroup DPG)
+{
+	super.SetCrewDepth(DPG);
+	if( LoaderShell != none )
+		LoaderShell.SetDepthPriorityGroup(DPG);
+}
+
 simulated function ShowLoaderShell()
 {
 	if( LoaderShell != none && LoaderShellOn != none && !LoaderShellOn.bIsMeshHidden )
@@ -535,9 +543,9 @@ defaultproperties
 
 	EngineSoundEvent=none
 
-	// ---- Crew figures: the gunner sits by the sight, the loader stands behind the breech (both visible to their own
-	// players too: the seat cameras are clear of the figures). Poses from RO2's Panzer IV crew, the loader's stood up.
-	bShowOwnCrewFigure=true
+	// ---- Crew figures: the gunner sits by the sight, the loader stands behind the breech. Each player sees the other's
+	// figure, not their own (the gunner's view is from his figure's eyes). Poses from RO2's Panzer IV crew, the loader's
+	// stood up.
 	CrewSpots(0)=(Anim=Gunner_Close_Idle,Bone=Carriage,Offset=(X=-46,Y=63,Z=0),Yaw=0)
 	// the loader stands behind the breech to the right of the bore, turned 40 degrees left, so his ram goes along the bore
 	// (placement solved in Blender: his hands meet at the breech at the ram; Src\VehicleWork\crewanim.py, build_howitzer.py)

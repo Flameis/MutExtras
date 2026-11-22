@@ -392,12 +392,46 @@ simulated function UpdateCrewFigures()
 			CrewFigures[i].ReplaceProxyMeshWithPawn(Look);
 			CrewFigures[i].Mesh.AnimSets[0] = CrewFigureAnimSet;
 			CrewFigures[i].SetVisibilityToExterior();
+			// after that, which puts the figure in the world layer
+			SetFigureDepth(CrewFigures[i], Mesh.DepthPriorityGroup);
 			CrewFigures[i].HideMesh(false);
 			CrewFigures[i].PlayFullBodyAnimation(CrewSpots[i].Anim, 0.0, true);
 		}
 		else if( CrewFigures[i].bIsMeshHidden )
 			CrewFigures[i].HideMesh(false);
 	}
+}
+
+// While a player on this machine sits in the vehicle the game draws it in the foreground layer, over the world. The crew
+// figures go with it, or the vehicle is drawn over them wherever they are.
+simulated function SetVehicleDepthToForeground()
+{
+	super.SetVehicleDepthToForeground();
+	SetCrewDepth(SDPG_Foreground);
+}
+
+simulated function SetVehicleDepthToWorld()
+{
+	super.SetVehicleDepthToWorld();
+	SetCrewDepth(SDPG_World);
+}
+
+simulated function SetCrewDepth(ESceneDepthPriorityGroup DPG)
+{
+	local int i;
+
+	for( i = 0; i < ArrayCount(CrewFigures); i++ )
+		SetFigureDepth(CrewFigures[i], DPG);
+}
+
+simulated function SetFigureDepth(VehicleCrewProxy F, ESceneDepthPriorityGroup DPG)
+{
+	local PrimitiveComponent C;
+
+	if( F == none )
+		return;
+	foreach F.AllOwnedComponents(class'PrimitiveComponent', C)
+		C.SetDepthPriorityGroup(DPG);
 }
 
 simulated function VehicleCrewProxy SpawnCrewFigure(int Seat)

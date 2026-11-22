@@ -242,9 +242,9 @@ The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew ca
 
 **Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M102 howitzer (artillery)**). The Builder's rules decide who may place one.
 
-**The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. The gunner watches from behind the gun on the right, high enough to see over the loader to the breech; the loader from the left rear. Move the mouse to look around. Leaving puts you beside your own side of the gun.
+**The crew.** Two seats: the gunner (right of the breech) and the loader (left). Walk up to either side and use the gun to take that seat. Anyone can man it; the first person on an empty gun makes it their team's gun until it is empty again. The gunner sees from where he sits, by the sight; the loader from the left rear. Move the mouse to look around. Leaving puts you beside your own side of the gun.
 
-**The crew at work.** Everyone, the crew included, sees the crew in their own uniforms: the gunner sitting by the sight, the loader standing behind the breech, to the right of the barrel. Each time the gun fires, the barrel dips level, the loader picks up the next round, carries it to the breech and rams it home along the barrel, the breech closes, and the barrel goes back up to where it was laid, all within the reload time. The aim is not affected. With nobody in the loader's seat a stand-in crewman, dressed like the gunner, does the loading.
+**The crew at work.** Everyone sees the crew in their own uniforms (you don't see your own figure): the gunner sitting by the sight, the loader standing behind the breech, to the right of the barrel. Each time the gun fires, the barrel dips level, the loader picks up the next round, carries it to the breech and rams it home along the barrel, the breech closes, and the barrel goes back up to where it was laid, all within the reload time. The aim is not affected. With nobody in the loader's seat a stand-in crewman, dressed like the gunner, does the loading.
 
 **Laying and firing.** The gunner lays the gun with the movement keys; the mouse only looks around, so you never have to look up into the sky to aim.
 
