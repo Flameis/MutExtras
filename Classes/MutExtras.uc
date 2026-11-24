@@ -38,6 +38,8 @@ var config bool             bOverrideMapWind;
 var config bool             bDisableFreeLook;  // Free look (ACFreeLook) is on unless this is set
 var config bool             bEngineerFortifications; // Engineers spawn with a sandbag kit and a barbed wire kit (off by default)
 var config int              EngineerSandbagKits, EngineerWireKits; // Pieces in each kit; 0 or missing: 3 sandbag walls, 2 stretches of wire
+var config bool             bTunnelPrimaries; // The southern team can use primary weapons in tunnels (off by default)
+var ACTunnelRules           TunnelRules;      // applies bTunnelPrimaries on the server and every player's computer
 
 struct PendingKit
 {
@@ -84,6 +86,8 @@ simulated function PreBeginPlay()
 
     ModifyVolumes();
     SetUpWind();
+    TunnelRules = Spawn(class'ACTunnelRules', self);
+    SetTunnelPrimaries(bTunnelPrimaries);
 
     // Server-side patch cache: values live here, never on the client, keyed by player ID
     MyPatchChanger = Spawn(class'ACPatchChanger', self);
@@ -577,6 +581,27 @@ singular function Mutate(string MutateString, PlayerController PC) //no prefixes
             WorldInfo.Game.Broadcast(self, "[MutExtras] "$PlayerName$" toggled AllAmmo");
             break;
 
+        // Primary weapons for the southern team in tunnels (admins): mutate tunnelprimaries [on|off], no word toggles.
+        // Kept for later maps too.
+        case "TUNNELPRIMARIES":
+            if (!IsAdmin(PC))
+            {
+                PrivateMessage(PC, "[MutExtras] Only admins can change the tunnel weapon rule.");
+                break;
+            }
+            if (Args.Length > 1 && (Args[1] ~= "on" || Args[1] ~= "true" || Args[1] == "1"))
+                bTunnelPrimaries = true;
+            else if (Args.Length > 1 && (Args[1] ~= "off" || Args[1] ~= "false" || Args[1] == "0"))
+                bTunnelPrimaries = false;
+            else
+                bTunnelPrimaries = !bTunnelPrimaries;
+            SetTunnelPrimaries(bTunnelPrimaries);
+            SaveConfig();
+            WorldInfo.Game.Broadcast(self, "[MutExtras] "$PlayerName$(bTunnelPrimaries
+                ? " let the southern team use primary weapons in tunnels."
+                : " restored the tunnel rule: the southern team uses pistols in tunnels."));
+            break;
+
     }
     super.Mutate(MutateString, PC);
 }
@@ -858,6 +883,21 @@ function ModifyVolumes()
     {
         ROVAR.Team = OWNER_Neutral;
     }
+}
+
+// The southern team's primary weapons in tunnels: allowed or not, for everyone, at once
+function SetTunnelPrimaries(bool bAllow)
+{
+    bTunnelPrimaries = bAllow;
+    if (TunnelRules != None)
+        TunnelRules.SetAllowPrimaries(bAllow);
+}
+
+function bool IsAdmin(PlayerController PC)
+{
+    return PC != None && (WorldInfo.NetMode == NM_Standalone
+        || (PC.PlayerReplicationInfo != None && PC.PlayerReplicationInfo.bAdmin)
+        || (WorldInfo.Game.AccessControl != None && WorldInfo.Game.AccessControl.IsAdmin(PC)));
 }
 
 function SetVicTeam()

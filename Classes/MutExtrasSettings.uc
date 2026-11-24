@@ -61,6 +61,10 @@ function InitMutSettings()
 	if (self.myMut == None){self.SetIntPropertyByName('EngineerWireKits', class'MutExtras'.default.EngineerWireKits);}
 	else{self.SetIntPropertyByName('EngineerWireKits', MutExtras(self.myMut).EngineerWireKits);};
 
+	// Primary weapons in tunnels for the southern team
+	if (self.myMut == None){self.SetIntPropertyByName('bTunnelPrimaries', int(class'MutExtras'.default.bTunnelPrimaries));}
+	else{self.SetIntPropertyByName('bTunnelPrimaries', int(MutExtras(self.myMut).bTunnelPrimaries));};
+
 }
 
 /**
@@ -150,6 +154,11 @@ function SaveMutSettings()
 	if (self.myMut == None) {class'MutExtras'.default.EngineerWireKits = Clamp(self.tempValue, 0, 20);}
 	else {MutExtras(self.myMut).EngineerWireKits = Clamp(self.tempValue, 0, 20);}
 
+	// Applied at once on the running server
+	self.GetIntPropertyByName('bTunnelPrimaries', tempValue);
+	if (self.myMut == None) {class'MutExtras'.default.bTunnelPrimaries = (self.tempValue != 0);}
+	else {MutExtras(self.myMut).SetTunnelPrimaries(self.tempValue != 0);}
+
 	if (self.myMut != None)
 		self.myMut.SaveConfig();
 	else
@@ -171,6 +180,7 @@ defaultproperties
     SettingsGroups.Add((GroupID="3",pMin=1030,pMax=1040,lMin=0,lMax=0))
     SettingsGroups.Add((GroupID="4",pMin=1040,pMax=1050,lMin=0,lMax=0))
     SettingsGroups.Add((GroupID="5",pMin=1050,pMax=1060,lMin=0,lMax=0))
+    SettingsGroups.Add((GroupID="6",pMin=1060,pMax=1070,lMin=0,lMax=0))
 
     // Roles
     Properties.Add((PropertyId=1000,Data=(Type=SDT_Int32,Value1=0)))
@@ -211,4 +221,8 @@ defaultproperties
     PropertyMappings.Add((Id=1051,Name="EngineerSandbagKits"))
     Properties.Add((PropertyId=1052,Data=(Type=SDT_Int32,Value1=0)))
     PropertyMappings.Add((Id=1052,Name="EngineerWireKits"))
+
+    // Tunnels (applied at once)
+    Properties.Add((PropertyId=1060,Data=(Type=SDT_Int32,Value1=0)))
+    PropertyMappings.Add((Id=1060,Name="bTunnelPrimaries",MappingType=PVMT_IdMapped,ValueMappings=((Id=0),(Id=1))))
 }

@@ -91,6 +91,7 @@ Players can wear a **rank patch** and a **unit patch** on their helmet, and ever
 - **Vehicles follow their driver:** a vehicle takes the team of whoever drives it, so either team can use it.
 - **Team switching any time:** players are not made to wait before switching teams.
 - **Wind for smoke:** smoke drifts on the wind, and a map without a wind direction gives it none. MutExtras gives such a map a wind direction, facing a random way each time the map loads, or the way picked with `WindDirection`. With `bOverrideMapWind` the map's own wind is turned that way too (it keeps its strength). Turn the added wind off with `bDisableAddedWind`. Changes take effect from the next map. (How the smoke looks can only be checked by playing.)
+- **Primary weapons in tunnels** (`bTunnelPrimaries`, off by default): the game makes southern players switch to a pistol, or lower their weapon, inside the northern team's tunnels. With this on, they keep using their primary weapons there. Admins can switch it with `mutate tunnelprimaries` or on the **Tunnels** settings tab; it applies at once, also to anyone already in a tunnel.
 - **Bot commands:** `addbots` adds bots even when a team has no free roles, and `removebots` removes them.
 
 ## 7. Free look
@@ -127,13 +128,14 @@ Type these in the console as `mutate <command>`.
 | `mutate allammo` | Toggles infinite ammo for you |
 | `mutate resetmesh` | Resets your character model if it looks wrong |
 | `mutate freelookkey <key>` / `none` | Sets the key that free looks (none until you set one), or unbinds it (see Free look) |
+| `mutate tunnelprimaries [on\|off]` | Admins: lets the southern team use primary weapons in tunnels (`on`), or restores the game's rule (`off`). On its own it switches between the two. Applies at once and is kept for later maps |
 | `mutate fpbody always` / `freelook` | Shows your own body in first person all the time, or only while free looking (see Free look). On its own it switches between the two |
 
 Testing console commands (type them directly, no `mutate`): `mcamera <1st, 3rd, free, fixed>`, `mfly`, `mwalk` and `mghost`.
 
 ## 9. Settings
 
-Set in WebAdmin under **Mutators > MutExtras Settings**, or in `MutExtras_Server.ini`. The page has a tab for each group of settings. Each setting has a plain label, on/off settings are **On** and **Off** buttons, and settings with a few fixed values (such as the number of Canberra planes) offer just those. The labels and button names come from the mod's text file in `Localization\INT` (`MutExtras.int`), which a server needs next to the mod; without it the page shows the setting names below and the buttons have no text. The tabs are **Roles**, **Factions** (the two forces are choices: PAVN or NLF, and a drop-down of US Army, USMC, Australian Army and ARVN) **Sound and fixes**, **Wind**, **Free look** and **Engineer fortifications**.
+Set in WebAdmin under **Mutators > MutExtras Settings**, or in `MutExtras_Server.ini`. The page has a tab for each group of settings. Each setting has a plain label, on/off settings are **On** and **Off** buttons, and settings with a few fixed values (such as the number of Canberra planes) offer just those. The labels and button names come from the mod's text file in `Localization\INT` (`MutExtras.int`), which a server needs next to the mod; without it the page shows the setting names below and the buttons have no text. The tabs are **Roles**, **Factions** (the two forces are choices: PAVN or NLF, and a drop-down of US Army, USMC, Australian Army and ARVN) **Sound and fixes**, **Wind**, **Free look**, **Engineer fortifications** and **Tunnels**.
 
 | Setting | What it does |
 | :--- | :--- |
@@ -149,6 +151,7 @@ Set in WebAdmin under **Mutators > MutExtras Settings**, or in `MutExtras_Server
 | `bOverrideMapWind` | Also turn the map's own wind to that direction (or a random one) |
 | `bEngineerFortifications` | Engineers spawn with a sandbag kit and a barbed wire kit (off by default). See section 11 |
 | `EngineerSandbagKits`, `EngineerWireKits` | Pieces in each kit (up to 20). 0 means the default: 3 sandbag walls, 2 stretches of wire |
+| `bTunnelPrimaries` | The southern team can use primary weapons in tunnels (off by default). Applies at once |
 | `bDisableFreeLook` | Turn free look off for every player (shown on the page as "Players can free look", On by default). Players who join after the change get it |
 
 ## 10. Works with other mods
