@@ -2,7 +2,7 @@
 // ACVehicle_Sedan
 //=============================================================================
 // A drivable 1950s sedan, made from the Plymouth parts in VH_VN_Plymouth_Sedan (model, collision and wheel/door
-// controls in MutExtrasVehicles, built by Src\VehicleWork\build_sedan.py). Four seats; rear-wheel drive.
+// controls in MutExtrasVehicles, built by vehicle-builder\vehicles\sedan\content.py). Four seats; rear-wheel drive.
 //=============================================================================
 class ACVehicle_Sedan extends ACVehicleWheeled
 	placeable;

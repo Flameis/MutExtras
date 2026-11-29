@@ -2,7 +2,7 @@
 // ACVehicle_M102
 //=============================================================================
 // The M102 105 mm howitzer, made from the stock M102 model (VH_VN_US_M102Howitzer), rigged and animated in
-// MutExtrasVehicles (built by Src\VehicleWork\build_howitzer.py).
+// MutExtrasVehicles (built by vehicle-builder\vehicles\m102\content.py).
 //  - Seat 0, the gunner: lays the gun with the movement keys (W/S raise and lower the barrel, A/D swing the whole gun
 //    round on its firing base) and fires ACHowitzerShell (ACVWeap_M102). The mouse only looks round. The HUD shows the
 //    elevation and the range it gives on level ground (100 m up to the shell's MaxRange).
@@ -548,7 +548,7 @@ defaultproperties
 	// stood up.
 	CrewSpots(0)=(Anim=Gunner_Close_Idle,Bone=Carriage,Offset=(X=-46,Y=63,Z=0),Yaw=0)
 	// the loader stands behind the breech to the right of the bore, turned 40 degrees left, so his ram goes along the bore
-	// (placement solved in Blender: his hands meet at the breech at the ram; Src\VehicleWork\crewanim.py, build_howitzer.py)
+	// (placement solved in Blender: his hands meet at the breech at the ram; vehicle-builder\rs2veh\crewanim.py, vehicles\m102\content.py)
 	CrewFigureAnimSet=AnimSet'MutExtrasVehicles.M102.M102_Crew'
 	CrewSpots(1)=(Anim=M102_Loader_Idle,Bone=Carriage,Offset=(X=-71.6,Y=29,Z=-1),Yaw=-7282)
 	LoadAnim=M102_Loader_Load
