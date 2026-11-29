@@ -183,7 +183,7 @@ Select a kit like any item: a see-through preview shows where the piece will go,
 
 ## 12. The Bird Dog plane
 
-The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies over the map, as a plane you can fly. It is the call-in plane's own model, always drawn at full detail, with its engine sound. It flies like a plane, not a helicopter: it needs speed to stay up, the wings stall if you pull too hard or fly too slowly, and it turns by banking.
+The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies over the map, as a plane you can fly. It is the call-in plane's own model, always drawn at full detail, with its engine sound. It flies like a plane, not a helicopter: it needs speed to stay up, the wings stall if you pull too hard or fly too slowly, and it turns by banking. Each part of the plane (the two halves of each wing, the tailplane, the fin and the side of the fuselage) gets its own lift and drag from the air flowing over it, and the stick and rudder move the elevator, ailerons and rudder. So it flies steady by itself, settles back after a bump, and stalls the way a real plane does. The flight model is adapted from tuokri's AircraftMod (MIT licence).
 
 **Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras O-1 Bird Dog (plane)**), or with `mutate spawnplane` (see CMenu's README). Most maps have no runway, so `mutate spawnplane --fly` puts you in one already flying, 300 m up. The Builder's rules decide who may place one.
 
@@ -193,7 +193,7 @@ The O-1 Bird Dog, the little spotter plane the commander's recon call-in flies o
 
 | Key (default) | What it does |
 | :--- | :--- |
-| W / S | Nose up / nose down (pitch is inverted from the helicopters'). The keys set how hard the wing works: full up is just past the stall |
+| W / S | Nose up / nose down (pitch is inverted from the helicopters'). The keys move the elevator; holding full up long enough stalls the wing |
 | Mouse down and up | Nose up and down while you move the mouse (also inverted) |
 | A / D, or mouse left and right | Roll left and right. Let go and the wings slowly come level |
 | Q / E | Rudder: nose left and right. On the ground it steers with the tail wheel |
@@ -204,9 +204,9 @@ The game's invert-pitch option for aircraft works for the plane too.
 
 **Flying it.**
 - **Taking off:** open the throttle (hold Space). It rolls on its two main wheels and tail wheel; steer with Q and E. The tail lifts by itself as it gathers speed. Pull the nose up gently at about 60 km/h and it flies.
-- **In the air:** hands off, it trims itself to hold its height, so the throttle sets the speed: about 95 km/h at 70%, about 120 km/h flat out. Diving takes it up to about 185 km/h. It stalls below about 55 km/h.
+- **In the air:** hands off, it trims itself to hold its height, so the throttle sets the speed: about 100 km/h at 70%, about 120 km/h flat out. With too little power to hold its height it glides down rather than slowing into a stall. Diving takes it up to about 185 km/h. It stalls below about 55 km/h. It climbs no higher than 500 m above the ground.
 - **Turning:** roll into a bank and pull back a little. The rudder alone turns it slowly.
-- **Stalling:** fly too slowly or pull too hard and the wing stops lifting: the nose drops and the controls go soft until it picks up speed again.
+- **Stalling:** fly too slowly or pull too hard and the wing stops lifting: the nose drops, often with one wing, and the controls go soft until it picks up speed again. To recover, let go of the stick and open the throttle; it noses down, gathers speed and levels out, losing about 20 m.
 - **Landing and stopping:** come in slowly with the nose a little up. On the ground, close the throttle fully (hold Left Ctrl) and the brakes stop it.
 - **Getting in while it flies** (as `--fly` does) finds it at cruise power. The engine stops when nobody is flying it on the ground. A plane left without a pilot in the air glides down.
 

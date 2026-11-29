@@ -5,9 +5,12 @@
 //
 // It is built on the helicopter class so that it gets the game's flying controls, their network code, the flight HUD,
 // crash damage and bailing out. Everything that makes a helicopter fly is replaced with a fixed-wing flight model:
-// a throttle (the collective keys step it up and down and it stays where it is set), lift from the wings that grows
-// with airspeed and the angle of the wing to the airflow, a stall above the critical angle, drag, a propeller that
-// gives less thrust as speed rises, rudder, brakes and a steerable tail wheel on the ground.
+// a throttle (the collective keys step it up and down and it stays where it is set), a propeller that gives less thrust
+// as speed rises, brakes and a steerable tail wheel on the ground, and in the air the surface model (AeroFlightModel):
+// each wing panel, tailplane half, the fin and the fuselage's side get lift, drag and a pitching moment from their own
+// airflow (ACAeroSurfaceModel, adapted from tuokri's AircraftMod), and the stick and rudder move the elevator, ailerons
+// and rudder. The older model, which steers the body towards turn rates the controls ask for, is kept
+// (bClassicFlightModel, ClassicFlightModel).
 //
 // Controls (the game's helicopter keys): W/S pitch, A/D roll, Q/E rudder, Space/Left Ctrl throttle up and down,
 // mouse pitches and rolls, hold Left Alt to look around. The pilot sees the plane from behind (the model has no
@@ -79,6 +82,58 @@ var() float			StallNoseDrop;
 
 /** Mass of the physics body, read when it is created */
 var float			PlaneMass;
+
+// ---- Surface flight model (the default): the forces and turning moments of each wing panel, tailplane half, fin and
+// the fuselage's side, from their own airflow (ACAeroSurfaceModel). Units are metric here: metres, m/s, newtons, kg.
+/** true: the older flight model (set turn rates, see ClassicFlightModel); false: the surface model */
+var() bool			bClassicFlightModel;
+
+enum EAeroControl
+{
+	AC_None,
+	AC_Elevator,
+	AC_Aileron,
+	AC_Rudder
+};
+
+struct AeroSurface
+{
+	/** Quarter-chord point in the plane's frame, in units (X forward, Y right, Z up) */
+	var vector Pos;
+	/** A fin: its lift is sideways (along the right wing) */
+	var bool bVertical;
+	/** Area (square metres), chord (metres), aspect ratio */
+	var float Area, Chord, AspectRatio;
+	/** Angle of the chord to the fuselage (degrees, leading edge up), and the tip-up tilt of a wing panel */
+	var float Incidence, Dihedral;
+	/** Zero-lift and stall angles (degrees), the control surface's share of the chord, skin friction */
+	var float ZeroLiftAoA, StallHigh, StallLow, FlapFraction, SkinFriction;
+	/** The pilot's control that moves this surface's flap, and its direction */
+	var EAeroControl Control;
+	var float ControlSign;
+};
+var() AeroSurface	Surfaces[8];
+/** Air density (kg per cubic metre). Above real air so the plane flies at StallSpeed and the game's slower speeds. */
+var() float			AirDensity;
+/** Lift slope of a section (per radian) */
+var() float			AeroLiftSlope;
+/** Mass (kg) and moments of inertia about the forward, right and up axes (kg m^2) the surface model flies with */
+var() float			AeroMass;
+var() vector		AeroInertia;
+/** Drag area of the fuselage, gear and struts (square metres) */
+var() float			BodyDragArea;
+/** Largest flap deflections (degrees) */
+var() float			MaxElevator, MaxAileron, MaxRudder;
+/** Hands-off height hold: elevator (radians) per unit/s of climb, how fast the trim follows it, and the trim's limit (degrees) */
+var() float			ElevatorHold, ElevatorTrimRate, MaxElevatorTrim;
+/** Hands-off wing levelling: aileron (as a share of full) per radian of bank */
+var() float			AileronLevelling;
+/** Longest step of the rotation sums (seconds); a tick is split into steps no longer than this */
+var() float			MaxAeroStep;
+/** Elevator trim (radians) the hands-off height hold has set */
+var float			ElevatorTrim;
+/** Flap angles of the surfaces last tick (radians), for the tests */
+var float			LastFlap[8];
 
 // ---- Values of the last flight model tick, for the HUD and the tests
 var float			LastAirspeed, LastAoA, LastLiftG, LastThrustAccel;
@@ -487,6 +542,254 @@ simulated function float LiftFraction(float AoA)
 
 simulated function CalculateLiftAndTorque(float DeltaTime)
 {
+	if( bClassicFlightModel )
+		ClassicFlightModel(DeltaTime);
+	else
+		AeroFlightModel(DeltaTime);
+}
+
+/** Propeller thrust (units/s^2 along the nose) for the engine speed and the forward speed */
+simulated function float PropThrust(float VF)
+{
+	// thrust grows with the cube of the engine speed, so the throttle gives a wide spread of speeds
+	return StaticThrust * (CurrentRPM / MaxRPM) * Square(CurrentRPM / MaxRPM) * FClamp(1.0 - VF / PropSpeed, 0.0, 1.0);
+}
+
+/** On the ground: grip against sliding sideways, brakes with the throttle closed, otherwise a little rolling drag */
+simulated function vector GroundAccel(vector F, vector R, float VF, float VR, float DeltaTime)
+{
+	local vector A;
+
+	A = -R * VR * GroundSideGrip;
+	if( PlaneThrottle < 0.02 && Abs(VF) > 1.0 )
+		A -= F * (VF > 0 ? 1.0 : -1.0) * FMin(BrakeDecel, Abs(VF) / DeltaTime);
+	else if( Abs(VF) > 1.0 )
+		A -= F * (VF > 0 ? 1.0 : -1.0) * FMin(RollingDrag, Abs(VF) / DeltaTime);
+	return A;
+}
+
+/** Pushes the plane with an acceleration (units/s^2) */
+simulated function ApplyAccel(vector Accel, bool bOnGround, float ThrustAccel)
+{
+	// A resting body sleeps, and a sleeping body ignores forces
+	if( ThrustAccel > 20.0 && !Mesh.RigidBodyIsAwake() )
+		Mesh.WakeRigidBody();
+	// On the ground the helicopter's native physics drops the vehicle force (a landed helicopter must not drift), so
+	// there the force goes straight to the physics body
+	if( bOnGround )
+		Mesh.AddForce(Accel * PlaneMass / 50.0);
+	else
+		AddForce(Accel * PlaneMass / 50.0);
+}
+
+/** A surface's chord and lift axes (world), with its incidence and dihedral */
+simulated function GetSurfaceAxes(int i, vector F, vector R, vector U, out vector C, out vector N)
+{
+	local vector N0;
+	local float Inc;
+
+	N0 = Surfaces[i].bVertical ? R : U;
+	Inc = Surfaces[i].Incidence * DegToRad;
+	C = F * Cos(Inc) + N0 * Sin(Inc);
+	N = N0 * Cos(Inc) - F * Sin(Inc);
+	if( !Surfaces[i].bVertical && Surfaces[i].Dihedral != 0.0 )
+	{
+		// tip up: the lift leans in towards the fuselage
+		N -= R * (Surfaces[i].Pos.Y > 0 ? 1.0 : -1.0) * Tan(Surfaces[i].Dihedral * DegToRad);
+		N = Normal(N - C * (N dot C));
+	}
+}
+
+/**
+ * The air's force (newtons) and turning moment (newton metres about the centre of mass) on the whole plane, for the
+ * plane's velocity (units/s) and turn rate (radians/s). Flap holds each surface's flap angle (radians).
+ */
+simulated function AeroForces(vector F, vector R, vector U, vector COM, vector Vel, vector AngVel, out vector Force, out vector Torque, out byte bWingStalled)
+{
+	local int i;
+	local vector C, N, Pos, Arm, SV, LiftDir, DragDir, Coef, SF;
+	local float UC, UN, Spd2, Spd, AoA, Q;
+	local byte bStall;
+
+	Force = vect(0,0,0);
+	Torque = vect(0,0,0);
+	bWingStalled = 0;
+	for( i = 0; i < ArrayCount(Surfaces); i++ )
+	{
+		if( Surfaces[i].Area <= 0.0 )
+			continue;
+		GetSurfaceAxes(i, F, R, U, C, N);
+		Pos = Location + F * Surfaces[i].Pos.X + R * Surfaces[i].Pos.Y + U * Surfaces[i].Pos.Z;
+		Arm = Pos - COM;
+		// The surface's own motion through the air (m/s): the plane's, plus its turning about the centre of mass
+		SV = (Vel + (AngVel cross Arm)) * 0.02;
+		UC = SV dot C;
+		UN = SV dot N;
+		Spd2 = UC * UC + UN * UN;
+		if( Spd2 < 0.25 )
+			continue;
+		Spd = Sqrt(Spd2);
+		AoA = Atan2(-UN, UC);
+		Coef = class'ACAeroSurfaceModel'.static.Coefficients(AoA, AeroLiftSlope, Surfaces[i].AspectRatio, Surfaces[i].FlapFraction, LastFlap[i],
+			Surfaces[i].ZeroLiftAoA, Surfaces[i].StallHigh, Surfaces[i].StallLow, Surfaces[i].SkinFriction, bStall);
+		if( bStall != 0 && !Surfaces[i].bVertical && Surfaces[i].Control != AC_Elevator )
+			bWingStalled = 1;
+
+		Q = 0.5 * AirDensity * Spd2 * Surfaces[i].Area;
+		LiftDir = (C * -UN + N * UC) / Spd;
+		DragDir = -(C * UC + N * UN) / Spd;
+		SF = (LiftDir * Coef.X + DragDir * Coef.Y) * Q;
+		Force += SF;
+		// the force's lever arm, and the surface's own pitching moment (about its span: nose-up is C x N)
+		Torque += (Arm * 0.02) cross SF;
+		Torque += (C cross N) * (Coef.Z * Q * Surfaces[i].Chord);
+	}
+}
+
+/** Sets each surface's flap from the pilot's stick and rudder, with the hands-off height hold and wing levelling */
+simulated function SetFlaps(float DeltaTime, float Pitch, float MousePitch, float Roll, float Yaw, vector R, bool bOnGround, bool bStalled, float AirSpd)
+{
+	local int i;
+	local float Elev, Ail, Rud, Bank, SpeedOK, Step, HoldUp;
+	local bool bAssist;
+
+	bAssist = !bOnGround && !bStalled && AirSpd > 0.8 * StallSpeed;
+	Elev = FClamp(Pitch + MousePitch, -1.0, 1.0);
+	if( bAssist && Abs(Elev) < 0.05 )
+	{
+		// Hands off: hold the height, so the throttle sets the speed. (Negative flap is nose up.) Near the stall it
+		// stops raising the nose and lets the trim go, so with too little power it glides instead of stalling.
+		SpeedOK = FClamp((AirSpd - 1.05 * StallSpeed) / (0.25 * StallSpeed), 0.0, 1.0);
+		Step = ElevatorTrimRate * Velocity.Z * DeltaTime;
+		if( Step < 0.0 )
+			Step *= SpeedOK;
+		ElevatorTrim = FClamp(ElevatorTrim + Step, -MaxElevatorTrim * DegToRad, MaxElevatorTrim * DegToRad);
+		if( SpeedOK < 1.0 && ElevatorTrim < 0.0 )
+			ElevatorTrim *= 1.0 - (1.0 - SpeedOK) * FMin(DeltaTime, 1.0);
+		HoldUp = ElevatorHold * Velocity.Z;
+		if( HoldUp < 0.0 )
+			HoldUp *= SpeedOK;
+		Elev = ElevatorTrim + HoldUp;
+	}
+	else
+	{
+		if( bOnGround )
+			ElevatorTrim = 0.0;
+		Elev = ElevatorTrim + Elev * MaxElevator * DegToRad;
+	}
+
+	Ail = Roll;
+	if( bAssist && Abs(Roll) < 0.05 )
+	{
+		// Wings slowly level when the pilot leaves roll alone (bank: right wing down is positive)
+		Bank = Asin(FClamp(-R.Z, -1.0, 1.0));
+		Ail = FClamp(AileronLevelling * Bank, -0.3, 0.3);
+	}
+	Ail *= MaxAileron * DegToRad;
+	Rud = Yaw * MaxRudder * DegToRad;
+
+	for( i = 0; i < ArrayCount(Surfaces); i++ )
+	{
+		switch( Surfaces[i].Control )
+		{
+			case AC_Elevator:	LastFlap[i] = Surfaces[i].ControlSign * Elev; break;
+			case AC_Aileron:	LastFlap[i] = Surfaces[i].ControlSign * Ail; break;
+			case AC_Rudder:		LastFlap[i] = Surfaces[i].ControlSign * Rud; break;
+			default:			LastFlap[i] = 0.0;
+		}
+		LastFlap[i] = FClamp(LastFlap[i], -0.87, 0.87);
+	}
+}
+
+/**
+ * The surface flight model. Each surface's lift, drag and pitching moment come from its own airflow, which includes the
+ * plane's turning, so stability, damping, stalls and control response all come out of the sums. The forces push the
+ * physics body; the turning moments are turned into rotation here (the physics engine's inertia is not available to
+ * script), in short steps so the strong roll damping of the long wing stays steady.
+ */
+simulated function AeroFlightModel(float DeltaTime)
+{
+	local vector F, R, U, COM, AngVel, Wb, Force, Torque, AeroSum, Accel, AirVel, AirDir, Ix;
+	local float VF, VU, VR, AirSpd, ThrustAccel, Pitch, MousePitch, Roll, Yaw, H, Auth, Taxi, G;
+	local int Steps, s;
+	local bool bOnGround;
+	local byte bStallNow, bStallAny;
+
+	if( DeltaTime <= 0.0 || Mesh == none || Mesh.GetRootBodyInstance() == none || AeroMass <= 0.0 )
+		return;
+
+	GetPlaneAxes(F, R, U);
+	G = -WorldInfo.WorldGravityZ;
+	bOnGround = bVehicleOnGround || bWasChassisTouchingGroundLastTick;
+	COM = Mesh.GetRootBodyInstance().GetCenterOfMassPosition();
+	AngVel = Mesh.GetRootBodyInstance().GetUnrealWorldAngularVelocity();
+
+	VF = Velocity dot F;
+	VU = Velocity dot U;
+	VR = Velocity dot R;
+	AirVel = VF * F + VU * U;
+	AirSpd = VSize(AirVel);
+	AirDir = AirSpd > 1.0 ? AirVel / AirSpd : F;
+
+	GetPilotInputs(Pitch, MousePitch, Roll, Yaw);
+	InputPitch = Pitch;
+	InputRoll = Roll;
+	InputYaw = Yaw;
+	SetFlaps(DeltaTime, Pitch, MousePitch, Roll, Yaw, R, bOnGround, bLastStalled, AirSpd);
+
+	// ---- Turning: the air's moments over short steps, each with the turn rate the step before left
+	Steps = Clamp(int(DeltaTime / MaxAeroStep) + 1, 1, 10);
+	H = DeltaTime / Steps;
+	Wb.X = AngVel dot F;
+	Wb.Y = AngVel dot R;
+	Wb.Z = AngVel dot U;
+	Ix = AeroInertia;
+	for( s = 0; s < Steps; s++ )
+	{
+		AeroForces(F, R, U, COM, Velocity, F * Wb.X + R * Wb.Y + U * Wb.Z, Force, Torque, bStallNow);
+		Wb.X += (Torque dot F) / Ix.X * H;
+		Wb.Y += (Torque dot R) / Ix.Y * H;
+		Wb.Z += (Torque dot U) / Ix.Z * H;
+		AeroSum += Force / Steps;
+		if( bStallNow != 0 )
+			bStallAny = 1;
+	}
+
+	Auth = FClamp(Square(AirSpd) / Square(0.9 * StallSpeed), 0.0, 1.0);
+	if( bOnGround )
+	{
+		// The tail wheel steers with the rudder keys until the rudder has the airflow to do it
+		Taxi = Yaw * TaxiYawRate * FClamp(Abs(VF) / 100.0, 0.0, 1.0);
+		Wb.Z += (Taxi - Wb.Z) * (1.0 - Exp(-DeltaTime * ControlResponse)) * (1.0 - Auth);
+	}
+	Mesh.SetRBAngularVelocity(F * Wb.X + R * Wb.Y + U * Wb.Z);
+
+	// ---- Forces (units/s^2): the air's, the fuselage's drag, the propeller, the ground
+	ThrustAccel = PropThrust(VF);
+	Accel = AeroSum / AeroMass * 50.0;
+	Accel -= Velocity * (0.5 * AirDensity * BodyDragArea * VSize(Velocity) * 0.02 / AeroMass);
+	Accel += F * ThrustAccel;
+	if( bOnGround )
+		Accel += GroundAccel(F, R, VF, VR, DeltaTime);
+
+	if( AirSpd > 1.0 || ThrustAccel > 0.0 )
+		ApplyAccel(Accel, bOnGround, ThrustAccel);
+
+	LastCmdAccelF = Accel dot F;
+	LastMeasAccelF += ((VF - LastVF) / DeltaTime - LastMeasAccelF) * FMin(1.0, DeltaTime * 2.0);
+	LastVF = VF;
+	LastAirspeed = AirSpd;
+	LastAoA = AirSpd > 50.0 ? Atan2(-VU, VF) * RadToDeg : 0.0;
+	LastLiftG = (AeroSum dot Normal(AirDir cross R)) / (AeroMass * G * 0.02);
+	LastThrustAccel = ThrustAccel;
+	bLastStalled = AirSpd > 50.0 && bStallAny != 0;
+	if( bLastStalled )
+		bStalledOnce = true;
+}
+
+/** The older flight model: the controls ask for turn rates and the body is steered towards them */
+simulated function ClassicFlightModel(float DeltaTime)
+{
 	local vector F, R, U, AirVel, AirDir, LiftDir, Accel, AngVel, NewAngVel;
 	local float VF, VU, VR, AirSpd2, AirSpd, AoA, Beta, CL, LiftAccel, DragAccel, ThrustAccel, G;
 	local float Pitch, MousePitch, Roll, Yaw, P, Q, Rr, PT, QT, RT, Auth, AuthP, AuthR, AuthY, Bank, PathPitchRate;
@@ -773,7 +1076,38 @@ defaultproperties
 	StallNoseDrop=0.6
 	LevelSinkGain=0.01
 
+	// ---- Surface flight model. Positions measured on the recon plane's model (wing quarter chord 10 units ahead of the
+	// origin and 45 up, tailplane 224 behind, fin above it). Areas and inertias are the real O-1's (a Cessna 172's
+	// inertias, a near twin); the air is denser than real (3.6 against 1.2) so the plane flies at the game's speeds.
+	bClassicFlightModel=false
+	AirDensity=3.6
+	AeroLiftSlope=6.28
+	AeroMass=1000.0
+	AeroInertia=(X=1285.0,Y=1825.0,Z=2667.0)
+	BodyDragArea=0.2
+	MaxElevator=25.0
+	MaxAileron=25.0
+	MaxRudder=25.0
+	ElevatorHold=0.0005
+	ElevatorTrimRate=0.0003
+	MaxElevatorTrim=12.0
+	AileronLevelling=0.5
+	MaxAeroStep=0.008
+	// Wing: inner panels, then the outer panels with the ailerons
+	Surfaces(0)=(Pos=(X=10,Y=92,Z=45),Area=4.05,Chord=1.55,AspectRatio=7.4,Incidence=1.5,Dihedral=3.0,ZeroLiftAoA=-3.0,StallHigh=15.0,StallLow=-14.0,FlapFraction=0.0,SkinFriction=0.01,Control=AC_None)
+	Surfaces(1)=(Pos=(X=10,Y=-92,Z=45),Area=4.05,Chord=1.55,AspectRatio=7.4,Incidence=1.5,Dihedral=3.0,ZeroLiftAoA=-3.0,StallHigh=15.0,StallLow=-14.0,FlapFraction=0.0,SkinFriction=0.01,Control=AC_None)
+	Surfaces(2)=(Pos=(X=8,Y=215,Z=46),Area=3.4,Chord=1.45,AspectRatio=7.4,Incidence=1.5,Dihedral=3.0,ZeroLiftAoA=-3.0,StallHigh=15.0,StallLow=-14.0,FlapFraction=0.25,SkinFriction=0.01,Control=AC_Aileron,ControlSign=1.0)
+	Surfaces(3)=(Pos=(X=8,Y=-215,Z=46),Area=3.4,Chord=1.45,AspectRatio=7.4,Incidence=1.5,Dihedral=3.0,ZeroLiftAoA=-3.0,StallHigh=15.0,StallLow=-14.0,FlapFraction=0.25,SkinFriction=0.01,Control=AC_Aileron,ControlSign=-1.0)
+	// Tailplane halves with the elevator
+	Surfaces(4)=(Pos=(X=-224,Y=40,Z=19),Area=1.6,Chord=1.2,AspectRatio=3.2,Incidence=-1.0,ZeroLiftAoA=0.0,StallHigh=15.0,StallLow=-15.0,FlapFraction=0.45,SkinFriction=0.01,Control=AC_Elevator,ControlSign=1.0)
+	Surfaces(5)=(Pos=(X=-224,Y=-40,Z=19),Area=1.6,Chord=1.2,AspectRatio=3.2,Incidence=-1.0,ZeroLiftAoA=0.0,StallHigh=15.0,StallLow=-15.0,FlapFraction=0.45,SkinFriction=0.01,Control=AC_Elevator,ControlSign=1.0)
+	// Fin with the rudder, and the fuselage's side
+	Surfaces(6)=(Pos=(X=-228,Y=0,Z=45),bVertical=true,Area=1.5,Chord=1.3,AspectRatio=1.8,ZeroLiftAoA=0.0,StallHigh=16.0,StallLow=-16.0,FlapFraction=0.4,SkinFriction=0.01,Control=AC_Rudder,ControlSign=-1.0)
+	Surfaces(7)=(Pos=(X=20,Y=0,Z=5),bVertical=true,Area=2.5,Chord=4.0,AspectRatio=0.4,ZeroLiftAoA=0.0,StallHigh=20.0,StallLow=-20.0,FlapFraction=0.0,SkinFriction=0.0,Control=AC_None)
+
 	MaxSpeed=2600.0 // diving limit (187 km/h)
+	// Highest it can climb above the ground (the helicopters' 200 m would stop it climbing from where --fly starts it)
+	Ceiling=25000
 
 	ChaseDistance=950.0
 	ChaseHeight=220.0
