@@ -17,9 +17,6 @@ var bool                    bisVanilla;
 var array<Byte> 		    HitNum;
 var array<String> 	        HitVicName;
 
-var bool                    bAmbientFallbackChecked; // whether CheckAmbientSoundNeedsFallback has run yet this level
-var bool                    bAmbientSoundNeedsClientFallback; // true if no client-side trigger reaches the level's AkStartAmbientSound node
-
 var config Bool             bAITRoles, bMACVSOGRoles;
 var config ENorthernForces  MyNorthForce;
 var config ESouthernForces  MySouthForce;
@@ -269,20 +266,17 @@ simulated function NotifyLogin(Controller NewPlayer)
 
     //`log ("[MutExtras LogIn] Spawning "$DummyActor);
 
-    if (bEnableAmbientSoundFix)
-    {
-        if (!bAmbientFallbackChecked)
-        {
-            CheckAmbientSoundNeedsFallback();
-        }
-        if (bAmbientSoundNeedsClientFallback)
-        {
-            DummyActor.ClientTriggerAmbientSound();
-        }
-    }
+    // The player's own game decides whether the map's ambient sound needs starting (see ACDummyActor.CheckAmbientSound)
+    if (bEnableAmbientSoundFix && PlayerController(NewPlayer) != None)
+        DummyActor.ClientCheckAmbientSound();
 
     if (!bAllowIntroVO)
         DummyActor.ClientMuteIntroVoice();
+
+    // Team switching any time: ACPlayerController does it in vanilla; another mod's player controller (WW2, Winter War,
+    // GOM) keeps the game's wait, which is cleared on the player's game instead
+    if (ACPlayerController(NewPlayer) == None && PlayerController(NewPlayer) != None)
+        DummyActor.ClientAllowTeamSwitchAnyTime();
 
     //SetTimer(10, false, 'CheckLoaded');
 
@@ -322,80 +316,6 @@ simulated function NotifyLogin(Controller NewPlayer)
     }
 
     super.NotifyLogin(NewPlayer);
-}
-
-// Determines whether the level's AkStartAmbientSound Kismet node(s) are reachable from a
-// bClientSideOnly event. If not (or if none exist to trace), late-joining clients will
-// need ACDummyActor to force "Start All" locally
-function CheckAmbientSoundNeedsFallback()
-{
-    local Sequence GameSeq;
-    local array<SequenceObject> AmbientNodes, AllNodes;
-    local int i;
-
-    bAmbientFallbackChecked = True;
-    bAmbientSoundNeedsClientFallback = False;
-
-    GameSeq = WorldInfo.GetGameSequence();
-    if (GameSeq == None)
-        return;
-
-    GameSeq.FindSeqObjectsByClass(class'SeqAct_AkStartAmbientSound', true, AmbientNodes);
-    if (AmbientNodes.Length == 0)
-        return; // No ambient sound node in the level, nothing to fall back to
-
-    GameSeq.FindSeqObjectsByClass(class'SequenceObject', true, AllNodes);
-
-    for (i = 0; i < AmbientNodes.Length; i++)
-    {
-        if (!IsFedByClientSideEvent(SequenceOp(AmbientNodes[i]), AllNodes))
-        {
-            bAmbientSoundNeedsClientFallback = True;
-            return;
-        }
-    }
-}
-
-// Walks backward through the Kismet graph from TargetOp looking for an upstream bClientSideOnly event
-function bool IsFedByClientSideEvent(SequenceOp TargetOp, array<SequenceObject> AllNodes)
-{
-    local array<SequenceOp> Visited;
-    return IsFedByClientSideEventRecursive(TargetOp, AllNodes, Visited);
-}
-
-function bool IsFedByClientSideEventRecursive(SequenceOp TargetOp, array<SequenceObject> AllNodes, out array<SequenceOp> Visited)
-{
-    local int i, j, k;
-    local SequenceOp Feeder;
-    local SequenceEvent FeederEvent;
-
-    if (Visited.Find(TargetOp) != INDEX_NONE)
-        return False;
-    Visited.AddItem(TargetOp);
-
-    for (i = 0; i < AllNodes.Length; i++)
-    {
-        Feeder = SequenceOp(AllNodes[i]);
-        if (Feeder == None || Feeder == TargetOp)
-            continue;
-
-        for (j = 0; j < Feeder.OutputLinks.Length; j++)
-        {
-            for (k = 0; k < Feeder.OutputLinks[j].Links.Length; k++)
-            {
-                if (Feeder.OutputLinks[j].Links[k].LinkedOp == TargetOp)
-                {
-                    FeederEvent = SequenceEvent(Feeder);
-                    if (FeederEvent != None && FeederEvent.bClientSideOnly)
-                        return True;
-
-                    if (IsFedByClientSideEventRecursive(Feeder, AllNodes, Visited))
-                        return True;
-                }
-            }
-        }
-    }
-    return False;
 }
 
 function AddFreeLook(PlayerController PC)

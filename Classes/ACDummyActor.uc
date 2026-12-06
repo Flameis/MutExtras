@@ -1,6 +1,25 @@
 class ACDummyActor extends Actor;
 
-var bool bAmbientTriggered; // client-side: the ambient fallback only fires once
+// The map's ambient sound, on the player's own game (see CheckAmbientSound)
+const AMBIENT_CHECK_DELAY = 5.0;   // after joining: the map's own start at load has run by then
+const AMBIENT_LATE_START = 90.0;   // a client-side start that hasn't run yet (one that waits for the round's music) gets this long first
+const AMBIENT_WATCH_STEP = 1.0;    // how often the client-side events are looked at
+const AMBIENT_SETTLE = 2.0;        // after one fires again: time for its chain, delays included, to start the sound
+const AMBIENT_RESTART_GAP = 0.25;  // between stopping the sound and starting it again (one input per activation)
+const AMB_LEAVE = 0;               // AmbientDecision: left to the map
+const AMB_START = 1;               // started once now
+const AMB_LATE = 2;                // started once after AMBIENT_LATE_START unless the map starts it first
+
+var bool bAmbientChecked;          // the decision was made
+var bool bAmbientTriggered;        // MutExtras started the ambient sound (at most once)
+var bool bAmbientStarted;          // it is known to have started on this game, by the map or by MutExtras
+var bool bAmbientMapStops;         // the map's client-side Kismet also stops it, so it is left to the map
+var int AmbientRestarts;           // times a repeated start was put right
+var SequenceOp AmbientNode;        // the AkStartAmbientSound node used to start and stop it
+var array<SequenceEvent> AmbientEvents;  // the client-side events that lead to a node's start inputs
+var array<float> AmbientEventTimes;      // each one's activation time when last looked at
+
+const TEAM_SWAP_WATCH_STEP = 0.25; // how often the game's wait before switching teams again is cleared (WW2, Winter War, GOM)
 
 simulated function PostBeginPlay()
 {
@@ -39,35 +58,247 @@ reliable client function ClientFactionSetup(ENorthernForces MyNorthForce, ESouth
     FactionSetup(MyNorthForce, MySouthForce, bAITRoles, bMACVSOGRoles);
 }
 
-// Forces the level's AkStartAmbientSound Kismet node(s) to fire their "Start All" input locally.
-// Used as a fallback for players whose client never received the map's own client-side trigger.
-// "Stop All" goes first so a map that already started its ambience (e.g. Sapa) doesn't end up playing it twice.
-simulated function TriggerAmbientSound()
+// ====================================================
+// The map's ambient sound (client side)
+// ====================================================
+// A map starts its ambient sound (every AkAmbientSound in it) with the "Start All" input of an AkStartAmbientSound Kismet
+// node. Fired from a client-side event, that runs on each player's own game; fired from any other event it runs on the
+// server only, and players never hear it. A second "Start All" on a player's game plays the sounds again over the first.
+// The server can't judge this (a dedicated server's copy of the Kismet is not the players'), so each player's game
+// decides from its own copy, AMBIENT_CHECK_DELAY after joining:
+//  - no client-side event leads to a node: the map never starts it here, so it is started once;
+//  - one leads to it and has fired, or the node has run: the map started it, so it is left alone;
+//  - one leads to it but hasn't fired yet (a late joiner on a map that starts it when the round's music stops): the map
+//    gets AMBIENT_LATE_START to start it, then it is started once;
+//  - such an event firing again after the sound started (a "music stopped" event fires every round) would play it twice,
+//    so once its chain has run the sound is stopped and started again, one input at a time, and plays once.
+// A map whose own client-side Kismet stops the sound as well is left to itself after the first decision.
+reliable client function ClientCheckAmbientSound()
+{
+    SetTimer(AMBIENT_CHECK_DELAY, false, 'CheckAmbientSound');
+}
+
+simulated function CheckAmbientSound()
 {
     local Sequence GameSeq;
-    local array<SequenceObject> Nodes;
+    local array<SequenceObject> Nodes, All;
+    local array<SequenceEvent> StopEvents;
+    local SequenceOp Node;
+    local bool bNodeRan;
+    local string Seen;
     local int i;
 
-    if (bAmbientTriggered)
+    // Only on the game of the player this belongs to (a listen server holds everyone's copy)
+    if (bAmbientChecked || WorldInfo.NetMode == NM_DedicatedServer || PlayerController(Owner) == None
+        || !PlayerController(Owner).IsLocalPlayerController())
         return;
-    bAmbientTriggered = true;
+    bAmbientChecked = true;
 
     GameSeq = WorldInfo.GetGameSequence();
     if (GameSeq == None)
         return;
-
     GameSeq.FindSeqObjectsByClass(class'SeqAct_AkStartAmbientSound', true, Nodes);
+    if (Nodes.Length == 0)
+    {
+        `log("[MutExtras] Ambient sound: the map has no AkStartAmbientSound node");
+        return;
+    }
+    GameSeq.FindSeqObjectsByClass(class'SequenceObject', true, All);
+
     for (i = 0; i < Nodes.Length; i++)
     {
-        SequenceOp(Nodes[i]).ForceActivateInput(1); // "Stop All"
-        SequenceOp(Nodes[i]).ForceActivateInput(0); // "Start All"
+        Node = SequenceOp(Nodes[i]);
+        if (Node == None)
+            continue;
+        if (AmbientNode == None)
+            AmbientNode = Node;
+        if (Node.ActivateCount > 0)
+            bNodeRan = true;
+        CollectClientEvents(Node, All, true, AmbientEvents);
+        CollectClientEvents(Node, All, false, StopEvents);
+    }
+    if (AmbientNode == None)
+        return;
+    bAmbientMapStops = StopEvents.Length > 0;
+
+    AmbientEventTimes.Length = AmbientEvents.Length;
+    for (i = 0; i < AmbientEvents.Length; i++)
+    {
+        AmbientEventTimes[i] = AmbientEvents[i].ActivationTime;
+        if (AmbientEvents[i].ActivationTime > 0 || AmbientEvents[i].TriggerCount > 0)
+            bAmbientStarted = true;
+    }
+    if (bNodeRan)
+        bAmbientStarted = true;
+
+    Seen = Nodes.Length$" node(s), run "$AmbientNode.ActivateCount$" time(s) here; client-side starts: "$AmbientEventList();
+    if (bAmbientMapStops)
+        Seen $= "; the map also stops it";
+    `log("[MutExtras] Ambient sound: "$Seen);
+
+    switch (AmbientDecision(bAmbientStarted, AmbientEvents.Length, bAmbientMapStops))
+    {
+        case AMB_START:
+            StartAmbientOnce("the map only starts it on the server");
+            break;
+        case AMB_LATE:
+            SetTimer(AMBIENT_LATE_START, false, 'LateStartAmbientSound');
+            break;
+        default:
+            `log("[MutExtras] Ambient sound: "$(bAmbientStarted ? "started by the map on this game" : "the map starts and stops it on this game")$", left alone");
+    }
+    if (AmbientWatched(AmbientEvents.Length, bAmbientMapStops))
+        SetTimer(AMBIENT_WATCH_STEP, true, 'WatchAmbientSound');
+}
+
+// What to do with the map's ambient sound on this game, from what its Kismet showed: AMB_LEAVE when it has started already,
+// or the map's client-side Kismet starts and stops it itself; AMB_START (once, now) when the map never starts it here (no
+// client-side event leads to a start input); AMB_LATE when a client-side start hasn't run yet: it gets AMBIENT_LATE_START.
+static function int AmbientDecision(bool bStarted, int ClientStarts, bool bMapStops)
+{
+    if (bStarted)
+        return AMB_LEAVE;
+    if (ClientStarts == 0)
+        return AMB_START;
+    if (bMapStops)
+        return AMB_LEAVE;
+    return AMB_LATE;
+}
+
+// Whether a repeated start by the map is put right: only where the map starts it client-side and never stops it there
+static function bool AmbientWatched(int ClientStarts, bool bMapStops)
+{
+    return ClientStarts > 0 && !bMapStops;
+}
+
+// The client-side events whose links lead to Node's start inputs ("Start All", "Start Target(s)"), or with bStart false
+// its stop inputs, through any number of other ops
+simulated function CollectClientEvents(SequenceOp Node, array<SequenceObject> All, bool bStart, out array<SequenceEvent> Found)
+{
+    local array<SequenceOp> Queue;
+    local SequenceOp Op, Feeder;
+    local SequenceEvent Evt;
+    local int Head, i, j, k, Idx;
+    local bool bLeads;
+
+    Queue.AddItem(Node);
+    for (Head = 0; Head < Queue.Length; Head++)
+    {
+        Op = Queue[Head];
+        for (i = 0; i < All.Length; i++)
+        {
+            Feeder = SequenceOp(All[i]);
+            if (Feeder == None || Queue.Find(Feeder) != INDEX_NONE)
+                continue;
+            bLeads = false;
+            for (j = 0; j < Feeder.OutputLinks.Length && !bLeads; j++)
+            {
+                for (k = 0; k < Feeder.OutputLinks[j].Links.Length && !bLeads; k++)
+                {
+                    if (Feeder.OutputLinks[j].Links[k].LinkedOp != Op)
+                        continue;
+                    Idx = Feeder.OutputLinks[j].Links[k].InputLinkIdx;
+                    // Into the node itself only the inputs asked for count; further back, any input does
+                    bLeads = Op != Node || ((Idx == 0 || Idx == 2) == bStart);
+                }
+            }
+            if (!bLeads)
+                continue;
+            Queue.AddItem(Feeder);
+            Evt = SequenceEvent(Feeder);
+            if (Evt != None && Evt.bClientSideOnly && Found.Find(Evt) == INDEX_NONE)
+                Found.AddItem(Evt);
+        }
     }
 }
 
-// Delayed so the map's own client-side trigger has a chance to run first
-reliable client function ClientTriggerAmbientSound()
+simulated function string AmbientEventList()
 {
-    SetTimer(5.0, false, 'TriggerAmbientSound');
+    local string S;
+    local int i;
+
+    if (AmbientEvents.Length == 0)
+        return "none";
+    for (i = 0; i < AmbientEvents.Length; i++)
+        S $= (i > 0 ? ", " : "")$AmbientEvents[i].Class.Name$" (fired "$AmbientEvents[i].TriggerCount$")";
+    return S;
+}
+
+simulated function StartAmbientOnce(string Why)
+{
+    if (bAmbientStarted || AmbientNode == None)
+        return;
+    AmbientNode.ForceActivateInput(0); // "Start All"
+    bAmbientTriggered = true;
+    bAmbientStarted = true;
+    `log("[MutExtras] Ambient sound: started once here ("$Why$")");
+}
+
+simulated function LateStartAmbientSound()
+{
+    StartAmbientOnce("the map's client-side start had not run after "$int(AMBIENT_LATE_START)$" seconds");
+}
+
+// A client-side start firing again after the sound started: once its chain has run, stop and start the sound so it plays once
+simulated function WatchAmbientSound()
+{
+    local string Again;
+    local int i;
+
+    for (i = 0; i < AmbientEvents.Length; i++)
+    {
+        if (AmbientEvents[i] == None || AmbientEvents[i].ActivationTime == AmbientEventTimes[i])
+            continue;
+        AmbientEventTimes[i] = AmbientEvents[i].ActivationTime;
+        if (AmbientEventTimes[i] <= 0)
+            continue; // reset
+        if (bAmbientStarted)
+            Again = string(AmbientEvents[i].Class.Name);
+        bAmbientStarted = true;
+    }
+    if (Again == "")
+        return;
+    `log("[MutExtras] Ambient sound: the map started it again ("$Again$"), restarting it so it plays once");
+    SetTimer(AMBIENT_SETTLE, false, 'StopAmbientAgain');
+}
+
+simulated function StopAmbientAgain()
+{
+    if (AmbientNode == None)
+        return;
+    AmbientNode.ForceActivateInput(1); // "Stop All"
+    SetTimer(AMBIENT_RESTART_GAP, false, 'StartAmbientAgain');
+}
+
+simulated function StartAmbientAgain()
+{
+    if (AmbientNode == None)
+        return;
+    AmbientNode.ForceActivateInput(0); // "Start All"
+    AmbientRestarts++;
+}
+
+// ====================================================
+// Team switching any time (client side)
+// ====================================================
+// After a team change the game makes the player wait 60 seconds before the next one. That wait lives on the player's own
+// game (ROPlayerController.TeamSwapDisabledTime, set by ChangedTeams and checked by the team select screen). In vanilla
+// ACPlayerController switches it off; where another mod's player controller runs (WW2, Winter War, GOM) it is cleared here.
+reliable client function ClientAllowTeamSwitchAnyTime()
+{
+    SetTimer(TEAM_SWAP_WATCH_STEP, true, 'ClearTeamSwapWait');
+}
+
+simulated function ClearTeamSwapWait()
+{
+    local ROPlayerController PC;
+
+    PC = ROPlayerController(Owner);
+    if (PC == None || (PC.TeamSwapDisabledTime <= 0 && !PC.IsTimerActive('DisabledTeamSwapTimerDelegate')))
+        return;
+    PC.ClearTimer('DisabledTeamSwapTimerDelegate');
+    PC.TeamSwapDisabledTime = 0;
+    PC.ReEnableTeamSelectButtons();
 }
 
 // The intro/commander speech is played locally by ROPlayerController.CheckCommanderSpeech, so it has to be stopped on the client

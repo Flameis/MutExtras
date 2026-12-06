@@ -85,11 +85,11 @@ Players can wear a **rank patch** and a **unit patch** on their helmet, and ever
 ## 6. Fixes and small improvements
 
 - **Round-start voice lines muted:** the commander speech and the spawn-in chatter at the start of a round are muted. Set `bAllowIntroVO` to keep them. The game queues these lines only a split second before they play, so they are checked for every frame (a slower check let some through).
-- **Ambient sound fix** (`bEnableAmbientSoundFix`): players who join after a map's ambient sound started now hear it, once and not doubled (fixes Sapa playing it twice).
+- **Ambient sound fix** (`bEnableAmbientSoundFix`): the map's background sound (wind, birds, crickets, streams) plays once for every player. Each player's game looks at how the map starts it. A map that only starts it on the server would leave players in silence, so it is started for them, once. A map that starts it on each player's game is left to do so. A map that starts it again later (some start it each time the round's music ends) would play it twice, so it is restarted then and plays once. A player who joins mid-round on a map that waits for the round's music gets it after 90 seconds.
 - **Resupply HUD:** the "resupplied" icon clears from the weapon display after resupplying a machine gun.
 - **Ammo areas for both teams:** ammo resupply areas work for either team.
 - **Vehicles follow their driver:** a vehicle takes the team of whoever drives it, so either team can use it.
-- **Team switching any time:** players are not made to wait before switching teams.
+- **Team switching any time:** players are not made to wait before switching teams, on WW2, Winter War and GOM maps too.
 - **Wind for smoke:** smoke drifts on the wind, and a map without a wind direction gives it none. MutExtras gives such a map a wind direction, facing a random way each time the map loads, or the way picked with `WindDirection`. With `bOverrideMapWind` the map's own wind is turned that way too (it keeps its strength). Turn the added wind off with `bDisableAddedWind`. Changes take effect from the next map. (How the smoke looks can only be checked by playing.)
 - **Primary weapons in tunnels** (`bTunnelPrimaries`, off by default): the game makes southern players switch to a pistol, or lower their weapon, inside the northern team's tunnels. With this on, they keep using their primary weapons there. Admins can switch it with `mutate tunnelprimaries` or on the **Tunnels** settings tab; it applies at once, also to anyone already in a tunnel.
 - **Bot commands:** `addbots` adds bots even when a team has no free roles, and `removebots` removes them.
