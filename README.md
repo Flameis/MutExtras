@@ -18,6 +18,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 12. The Bird Dog plane
 13. The Plymouth sedan
 14. The M102 howitzer
+15. Tanks
 
 ---
 
@@ -36,6 +37,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Bird Dog plane | The O-1 Bird Dog spotter plane as an aircraft anyone can fly, with a plane's handling |
 | Plymouth sedan | A 1950s civilian car anyone can drive, with room for four (in development) |
 | M102 howitzer | A 105 mm field gun for a gunner and a loader that fires high-explosive shells (in development) |
+| Tanks | The M48A3 Patton for the South and the T-54 for the North, each for a crew of four (in development) |
 
 ## 2. Roles and loadouts
 
@@ -266,3 +268,26 @@ The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew ca
 - 40 shells. A round takes 6 seconds to load with only a gunner, 3.5 seconds with someone in the loader's seat.
 
 **Damage.** Rifles and machine guns do not hurt the gun itself, but rounds through the crew's places hit the crew. Explosives, artillery and other heavy weapons damage it, and enough damage destroys it.
+
+## 15. Tanks
+
+*In development.*
+
+Two crewed tanks: the American M48A3 Patton and the Soviet-built T-54. The M48A3 is built from its US Army manuals; the T-54 from the game's own T-54 scenery model, with an interior, crew and moving parts added. Both have four crew stations with interiors you see from inside, hatches that open, turrets that turn and guns that elevate and recoil, and tracks that run on their wheels. Empty seats show a crewman in his own army's uniform. A destroyed tank turns into a burnt wreck with its gun lowered. The engine, track and gun sounds are the game's WW2 tank sounds.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M48A3 Patton (tank)** or **MutExtras T-54 (tank)**). The Builder's rules decide who may place one.
+
+**Who can use it.** The M48A3 is the South's and the T-54 the North's, and only that team can get in, as with the game's own tanks.
+
+| Seat | M48A3 Patton | T-54 |
+| :--- | :--- | :--- |
+| Driver | Drives, through his periscope or head out of his hatch | The same |
+| Gunner | The 90 mm gun and the coaxial machine gun | The 100 mm gun and the coaxial machine gun |
+| Commander | Looks out from his cupola, closed or head out, and fires the .50 cal on the cupola | Looks out from his cupola, closed or head out; no gun of his own |
+| Loader | Loads the gun | Loads the gun; head out of his hatch he fires the 12.7 mm DShK on its ring |
+
+**Driving.** The normal vehicle keys; both reach about 48 km/h on level ground.
+
+**The main gun.** Armour-piercing and high-explosive rounds. The M48A3 carries 31 of each and reloads in 7.5 seconds; the T-54 17 of each and reloads in 8.5 seconds. The gunner's sight shows the tank's own graticule. On the T-54 the lean keys step the range setting in 200 m steps: the graticule moves down for the set range, so laying the aiming mark on the target again raises the gun by the right amount.
+
+**Damage.** The armour is laid out plate by plate, so where a round strikes and at what angle decides whether it goes through. Hits can knock out the engine, the tracks, the turret drive, the gun and the crew, and a hit in the ammunition or fuel can destroy the tank.
