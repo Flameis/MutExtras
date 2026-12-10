@@ -522,6 +522,17 @@ singular function Mutate(string MutateString, PlayerController PC) //no prefixes
                 : " restored the tunnel rule: the southern team uses pistols in tunnels."));
             break;
 
+        // Every placed ammo crate on the map, standing, empty or destroyed, is removed (admins): mutate clearammocrates
+        case "CLEARAMMOCRATES":
+        case "CLEARCRATES":
+            if (!IsAdmin(PC))
+            {
+                PrivateMessage(PC, "[MutExtras] Only admins can clear the ammo crates.");
+                break;
+            }
+            WorldInfo.Game.Broadcast(self, "[MutExtras] "$PlayerName$" cleared "$ClearAmmoCrates()$" placed ammo crates.");
+            break;
+
     }
     super.Mutate(MutateString, PC);
 }
@@ -811,6 +822,33 @@ function SetTunnelPrimaries(bool bAllow)
     bTunnelPrimaries = bAllow;
     if (TunnelRules != None)
         TunnelRules.SetAllowPrimaries(bAllow);
+}
+
+// Removes every placed ammo crate on the map, the game's and MutExtras', standing, empty or destroyed, and the resupply
+// area of each. Their placers can place a crate again. Returns how many crates were removed.
+function int ClearAmmoCrates()
+{
+    local ROPlaceableAmmoResupply A;
+    local ROPlaceableAmmoResupplyCrate C;
+    local int N;
+
+    foreach DynamicActors(class'ROPlaceableAmmoResupplyCrate', C)
+    {
+        if (C.bDeleteMe)
+            continue;
+        C.Destroy();
+        N++;
+    }
+    foreach DynamicActors(class'ROPlaceableAmmoResupply', A)
+    {
+        if (A.bDeleteMe)
+            continue;
+        // Off the team's list, the placer's count back to none, and the soldiers next to it no longer resupplied
+        A.LinkedCrate = None;
+        A.Shutdown();
+        A.Destroy();
+    }
+    return N;
 }
 
 function bool IsAdmin(PlayerController PC)

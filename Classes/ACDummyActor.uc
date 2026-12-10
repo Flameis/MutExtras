@@ -301,6 +301,16 @@ simulated function ClearTeamSwapWait()
     PC.ReEnableTeamSelectButtons();
 }
 
+// The wait after a resupply at a placed ammo crate, shown by the game's own resupply cooldown icon. The icon reads the
+// last resupply time on the player's own game, which the server's copy doesn't reach (see ACExplosiveResupply.ShowWait).
+reliable client function ClientCrateWait(ROPawn P, float Seconds)
+{
+    if (P == None && PlayerController(Owner) != None)
+        P = ROPawn(PlayerController(Owner).Pawn);
+    if (Role < ROLE_Authority)
+        class'ACExplosiveResupply'.static.ShowWait(P, Seconds);
+}
+
 // The intro/commander speech is played locally by ROPlayerController.CheckCommanderSpeech, so it has to be stopped on the client
 reliable client function ClientMuteIntroVoice()
 {
