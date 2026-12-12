@@ -43,6 +43,14 @@ var() byte OwnFigureSeat[8];
 // For the self test: every seat shows a figure in this soldier's uniform, so all the poses can be checked at once
 var ROPawn TestCrewLook;
 
+// The brakes: RS2's car sim brakes a wheel fully or not at all, which stopped the Land Rover at about 2 g whatever its
+// MaxBrakeTorque, and a force added against the motion did nothing. While the driver brakes, the class releases the
+// brake whenever the car has slowed past a speed falling at BrakeDecelLimit (UU/s^2) from where braking began, as an
+// anti-lock system would; 0 leaves the sim's own stop
+var() float BrakeDecelLimit;
+var float RawForward, BrakeStartSpeed, BrakeStartTime;
+var bool bBrakeHeld, bBrakeEase;
+
 simulated function PostBeginPlay()
 {
 	super.PostBeginPlay();
@@ -90,6 +98,7 @@ simulated event PostInitAnimTree(SkeletalMeshComponent SkelComp)
 simulated event Tick(float DeltaTime)
 {
 	super.Tick(DeltaTime);
+	if (Role == ROLE_Authority) LimitBraking();
 	if (WorldInfo.NetMode != NM_DedicatedServer) UpdateSteeringWheel();
 }
 
@@ -105,6 +114,37 @@ simulated function UpdateSteeringWheel()
 	SteeringWheelAngle = Steer * SteeringWheelRatio;
 	SteeringWheelControl.BoneRotation = QuatToRotator(QuatFromAxisAndAngle(SteeringAxis, SteeringWheelAngle * DegToRad));
 	SteeringWheelControl.SetSkelControlStrength(1.0, 0.0);
+}
+
+// Keeps the driver's own input for LimitBraking, and lets the brake off while it eases
+simulated function SetInputs(float InForward, float InStrafe, float InUp)
+{
+	super.SetInputs(InForward, InStrafe, InUp);
+	RawForward = Throttle;
+	if (bBrakeHeld && bBrakeEase) Throttle = 0.0;
+}
+
+// Holds the brakes' deceleration to BrakeDecelLimit on average (server or standalone: the physics that counts)
+function LimitBraking()
+{
+	local float Fwd, Target;
+
+	Fwd = Velocity dot vector(Rotation);
+	if (BrakeDecelLimit <= 0.0 || Health <= 0 || Physics != PHYS_RigidBody || RawForward * Fwd >= 0.0 || Abs(Fwd) < 30.0)
+	{
+		bBrakeHeld = false;
+		bBrakeEase = false;
+		return;
+	}
+	if (!bBrakeHeld)
+	{
+		bBrakeHeld = true;
+		BrakeStartSpeed = Abs(Fwd);
+		BrakeStartTime = WorldInfo.TimeSeconds;
+	}
+	Target = BrakeStartSpeed - BrakeDecelLimit * (WorldInfo.TimeSeconds - BrakeStartTime);
+	bBrakeEase = Abs(Fwd) < Target;
+	if (bBrakeEase) Throttle = 0.0;
 }
 
 // ---- crew figures
@@ -256,6 +296,8 @@ defaultproperties
 	GunHiddenBones(0)=Bipod_L_Pivot
 	GunHiddenBones(1)=Bipod_R_Pivot
 
+	BrakeDecelLimit=453.9
+
 	SteeringWheelControlName=SteeringWheel
 	SteeringAxis=(X=-0.8660,Y=-0.0000,Z=0.5000)
 	SteeringWheelRatio=3.2
@@ -403,7 +445,8 @@ defaultproperties
 		TorqueVSpeedCurve=(Points=((InVal=-500.0,OutVal=0.0),(InVal=-250.0,OutVal=1.5),(InVal=0.0,OutVal=1.9),(InVal=300.0,OutVal=1.9),(InVal=671,OutVal=1.6),(InVal=1118,OutVal=0.6),(InVal=1351,OutVal=0.3),(InVal=1467,OutVal=0.0)))
 		EngineRPMCurve=(Points=((InVal=-500.0,OutVal=2500.0),(InVal=0.0,OutVal=700.0),(InVal=1453,OutVal=4250.0)))
 		bAutoHandbrake=false
-		MaxBrakeTorque=1.0
+		MaxBrakeTorque=5.0
+		EngineBrakeFactor=0.001
 		MaxSteerAngleCurve=(Points=((InVal=0,OutVal=23.5),(InVal=250.0,OutVal=23.5),(InVal=700.0,OutVal=16.4),(InVal=1453,OutVal=9.0)))
 		SteerSpeed=110
 	End Object

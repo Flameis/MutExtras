@@ -349,7 +349,7 @@ The Australian Army's short-wheelbase Land Rover Series 2A as it served in Vietn
 
 You look out from your seat and move the mouse to look around; seated, you see your own body and hands, and the gunner looks along his gun. Others see everyone aboard in their own uniform.
 
-**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). All four wheels drive. It picks up speed slowly, as the real one did: about 48 km/h after 7 seconds. It turns in a circle about 13 m across. It is held down hard whenever a wheel leaves the ground.
+**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). All four wheels drive. It picks up speed slowly, as the real one did: about 48 km/h after 7 seconds. It turns in a circle about 13 m across. The brakes stop it from 48 km/h in about 10 m, as a 1961 road test measured. It is held down hard whenever a wheel leaves the ground.
 
 **Damage.** Like the sedan, rifles, machine guns and grenades damage it (as much as they damage a helicopter). Rounds through the seats' places hit whoever sits there, the standing gunner included. Enough hits under the bonnet stop the engine: it still steers and rolls but will not drive. Enough damage destroys it, leaving a burnt wreck.
 
