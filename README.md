@@ -19,6 +19,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 13. The Plymouth sedan
 14. The M102 howitzer
 15. Tanks
+16. The M35A2 truck
 17. The Land Rover
 18. The M113A1 ACAV
 
@@ -40,6 +41,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Plymouth sedan | A 1950s civilian car anyone can drive, with room for four (in development) |
 | M102 howitzer | A 105 mm field gun for a gunner and a loader that fires high-explosive shells (in development) |
 | Tanks | The M48A3 Patton for the South and the T-54 for the North, each for a crew of four (in development) |
+| M35A2 truck | The 2 1/2-ton army truck as a transport: a driver, a passenger and twelve soldiers on the benches in the back (in development) |
 | Land Rover | The Australian Army's Land Rover with an M60 on a post: a driver, a gunner and three passengers (in development) |
 | M113A1 ACAV | The armoured cavalry M113 with a .50 cal and two M60s behind shields: a driver, three gunners and four passengers (in development) |
 
@@ -296,6 +298,37 @@ Two crewed tanks: the American M48A3 Patton and the Soviet-built T-54. The M48A3
 **The main gun.** Armour-piercing and high-explosive rounds. The M48A3 carries 31 of each and reloads in 7.5 seconds; the T-54 17 of each and reloads in 8.5 seconds. The gunner's sight shows the tank's own graticule. On the T-54 the lean keys step the range setting in 200 m steps: the graticule moves down for the set range, so laying the aiming mark on the target again raises the gun by the right amount.
 
 **Damage.** The armour is laid out plate by plate, so where a round strikes and at what angle decides whether it goes through. Hits can knock out the engine, the tracks, the turret drive, the gun and the crew, and a hit in the ammunition or fuel can destroy the tank.
+
+## 16. The M35A2 truck
+
+*In development.*
+
+The M35A2 2 1/2-ton cargo truck, the "deuce and a half" that stands as scenery on many maps, as a transport you can drive. It is built from the scenery truck's own model and paint, with an open cab and the troop seats folded down along both sides of the bed. Its doors open as people get in and out, the tailgate drops while soldiers climb in or out over the back, the steering wheel turns with the front wheels, and all six wheels turn, steer (the front pair) and ride on springs. The cab has the truck's instrument panel, gear levers and pedals. A destroyed truck turns burnt and rusted.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M35A2 truck (transport)**). The Builder's rules decide who may place one.
+
+**Who can use it.** Anyone. The first person to get into an empty truck makes it their team's truck until it is empty again; only that team can get in while someone is inside. There are fourteen seats:
+
+| Seat | Where you get in |
+| :--- | :--- |
+| Driver | The left cab door |
+| Passenger | The right cab door |
+| Twelve soldiers on the benches, six a side, facing in | Over the tailgate, or at either side of the bed; you take the first free bench seat |
+
+You look out from your seat; move the mouse to look around. Others see everyone aboard in their own uniforms: the driver with his hands on the wheel, the passenger and the soldiers sitting. You don't see your own body. Leaving puts the driver and passenger beside their doors and the soldiers behind the truck.
+
+**Driving.** The normal vehicle keys.
+
+| Key (default) | What it does |
+| :--- | :--- |
+| W | Accelerate |
+| S | Brake, then reverse |
+| A / D | Steer left and right |
+| Mouse | Look around from your seat |
+
+All six wheels drive. It is a heavy truck: it takes about 15 seconds to reach 40 km/h (25 mph) and holds about 90 km/h (55 mph) on level ground, close to the 56 mph in its Army manual. At a crawl it turns on a radius of about 11 m, as the manual gives. The brakes stop it from 40 km/h in about 2 seconds.
+
+**Damage.** Rifles, machine guns and grenades damage it, as with the sedan. Rounds through the cab or the bed can hit whoever sits there. Enough hits to the engine, under the bonnet, stop it: the truck still steers and rolls but will not drive. Enough damage destroys it.
 
 ## 17. The Land Rover
 
