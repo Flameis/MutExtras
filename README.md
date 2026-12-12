@@ -20,6 +20,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 14. The M102 howitzer
 15. Tanks
 17. The Land Rover
+18. The M113A1 ACAV
 
 ---
 
@@ -40,6 +41,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | M102 howitzer | A 105 mm field gun for a gunner and a loader that fires high-explosive shells (in development) |
 | Tanks | The M48A3 Patton for the South and the T-54 for the North, each for a crew of four (in development) |
 | Land Rover | The Australian Army's Land Rover with an M60 on a post: a driver, a gunner and three passengers (in development) |
+| M113A1 ACAV | The armoured cavalry M113 with a .50 cal and two M60s behind shields: a driver, three gunners and four passengers (in development) |
 
 ## 2. Roles and loadouts
 
@@ -317,3 +319,26 @@ You look out from your seat and move the mouse to look around; seated, you see y
 **Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). All four wheels drive. It picks up speed slowly, as the real one did: about 48 km/h after 7 seconds. It turns in a circle about 13 m across. It is held down hard whenever a wheel leaves the ground.
 
 **Damage.** Like the sedan, rifles, machine guns and grenades damage it (as much as they damage a helicopter). Rounds through the seats' places hit whoever sits there, the standing gunner included. Enough hits under the bonnet stop the engine: it still steers and rolls but will not drive. Enough damage destroys it, leaving a burnt wreck.
+
+## 18. The M113A1 ACAV
+
+*In development.*
+
+The M113A1 armoured personnel carrier as US armoured cavalry fought it in Vietnam: the ACAV kit, with a shielded .50 cal on the commander's cupola and an M60 behind a shield on each side of the open cargo hatch. It is built on the game's own M113 models, with its guns, shields, hatches, interior and wreck, and its own tracks, running gear and seats. The cargo hatch stands open on the rear deck, as ACAV crews fought from it. The driver's hatch opens when he puts his head out.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras M113A1 ACAV (carrier)**). The Builder's rules decide who may place one.
+
+**Who can use it.** The South's, and only the South can get in, as with the game's own M113.
+
+| Seat | What it does |
+| :--- | :--- |
+| Driver | Drives, looking out through his periscope, or with his head out of his hatch |
+| Commander | Fires the .50 cal on the cupola, all the way round, 58 degrees up and 21 down; or ducks into the hull |
+| Left and right M60 gunners | Each fires an M60 behind its shield, 70 degrees either side of straight out, 45 degrees up and 15 down |
+| Four passengers | Ride on the benches in the back, facing in |
+
+Each gun fires from belts of 100 rounds. Others see everyone aboard in their own uniform, the gunners with their hands on their guns.
+
+**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). It reaches 64 km/h, the real one's road speed.
+
+**Damage.** Aluminium armour, plate by plate, with hit zones for the engine, tracks, fuel and every crewman. An RPG-7 through the side over the engine takes three quarters of its strength. Enough damage destroys it, leaving the game's burnt M113 wreck.
