@@ -341,16 +341,18 @@ simulated function SetPartHidden(PrimitiveComponent C, bool bHide)
 }
 
 // ROPawn.StartDriving hides the weapon but leaves its hand IK on (ROAnimNodeHandToWeaponIK, HandsEffectorSet: both
-// wrists pulled to the hidden rifle's grips) and its finger pose (ROAnimNodeHandPoseBlend, from the palms). In the T-54
-// self test the seated player's forearms were 20 to 25 and his palms 40 units off his position's pose in positions
-// without seat IK, while the rest of him matched. Both off for every soldier in a seat, every tick and on every machine
-// (others see him); put back once he is out (RestoreHandIKState re-reads his weapon). Seat IK is a separate node
-// (VehicleIKNode) and stays.
+// wrists pulled to the hidden rifle's grips) and its finger pose (ROAnimNodeHandPoseBlend, from the palms). Both off
+// for every soldier in a seat, every tick and on every machine (others see him); put back once he is out
+// (RestoreHandIKState re-reads his weapon). Switching EnableHandIK off is not enough: the node blends its hands' weight
+// down in its own tick, which stops once the seat's animation takes over, so its wrist effectors kept a reach of 0.72
+// toward the hidden rifle and the HumanIK solver drew the T-54 player's forearms back 15 to 18 units and his palms 35 to
+// 40 (2026-12-12, the self test's arm probe; switching the solver's arms off put them on the pose). So the hands'
+// weights and the two effectors' reach are set to 0 here as well. Seat IK is a separate node (VehicleIKNode) and stays.
 simulated function UpdateSeatedHands()
 {
 	local ROPawn P;
 	local HandPoseOff H;
-	local int i, j;
+	local int i, j, k;
 
 	for (i = 0; i < Seats.Length; i++)
 	{
@@ -370,6 +372,15 @@ simulated function UpdateSeatedHands()
 		{
 			P.HandsEffectorSet.LeftHand.EnableHandIK = false;
 			P.HandsEffectorSet.RightHand.EnableHandIK = false;
+			P.HandsEffectorSet.LeftHand.Weight = 0; P.HandsEffectorSet.LeftHand.WeightTarget = 0;
+			P.HandsEffectorSet.LeftHand.WeightBlendTimeToGo = 0;
+			P.HandsEffectorSet.RightHand.Weight = 0; P.HandsEffectorSet.RightHand.WeightTarget = 0;
+			P.HandsEffectorSet.RightHand.WeightBlendTimeToGo = 0;
+			for (k = 0; k < P.HandsEffectorSet.EffectorList.Length; k++)
+			{
+				P.HandsEffectorSet.EffectorList[k].TranslationAmount = 0;
+				P.HandsEffectorSet.EffectorList[k].RotationAmount = 0;
+			}
 		}
 	}
 	for (j = HandPosesOff.Length - 1; j >= 0; j--)
@@ -380,7 +391,22 @@ simulated function UpdateSeatedHands()
 		{
 			P.EnableLeftHandPose(HandPosesOff[j].bLeft);
 			P.EnableRightHandPose(HandPosesOff[j].bRight);
-			if (P.HandsEffectorSet != None) P.HandsEffectorSet.RestoreHandIKState();
+			if (P.HandsEffectorSet != None)
+			{
+				P.HandsEffectorSet.RestoreHandIKState();
+				// the weights were set to 0 above: back to full at once for the hands his weapon holds (the node's own blend
+				// only runs while his body is drawn, which in first person on his own machine it is not)
+				if (P.HandsEffectorSet.LeftHand.EnableHandIK)
+				{
+					P.HandsEffectorSet.LeftHand.Weight = 1; P.HandsEffectorSet.LeftHand.WeightTarget = 1;
+					P.HandsEffectorSet.LeftHand.WeightBlendTimeToGo = 0;
+				}
+				if (P.HandsEffectorSet.RightHand.EnableHandIK)
+				{
+					P.HandsEffectorSet.RightHand.Weight = 1; P.HandsEffectorSet.RightHand.WeightTarget = 1;
+					P.HandsEffectorSet.RightHand.WeightBlendTimeToGo = 0;
+				}
+			}
 		}
 		HandPosesOff.Remove(j, 1);
 	}
