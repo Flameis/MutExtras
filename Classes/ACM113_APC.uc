@@ -1001,14 +1001,14 @@ defaultproperties
 		WheelSuspensionStiffness=325.0
 		WheelSuspensionDamping=25.0
 		CollisionGripFactor=0.5
-		MaxEngineTorque=37500
+		MaxEngineTorque=22503
 		GearArray(2)={(
 			GearRatio=1.00,
 			AccelRate=10.00,
 			TorqueCurve=(Points={(
-				(InVal=0,OutVal=15000),
-				(InVal=300,OutVal=5000),
-				(InVal=4699,OutVal=32500),
+				(InVal=0,OutVal=250),
+				(InVal=300,OutVal=1540),
+				(InVal=4699,OutVal=20457),
 				(InVal=4947,OutVal=0),
 				(InVal=7420,OutVal=0)
 				)}),

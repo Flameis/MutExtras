@@ -372,6 +372,6 @@ The M113A1 armoured personnel carrier as US armoured cavalry fought it in Vietna
 
 Each gun fires from belts of 100 rounds. Others see everyone aboard in their own uniform, the gunners with their hands on their guns.
 
-**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). It reaches 64 km/h, the real one's road speed.
+**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). It picks up speed as the real one did: about 32 km/h after 10 seconds.
 
 **Damage.** Aluminium armour, plate by plate, with hit zones for the engine, tracks, fuel and every crewman. An RPG-7 through the side over the engine takes three quarters of its strength. Enough damage destroys it, leaving the game's burnt M113 wreck.
