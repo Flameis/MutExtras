@@ -19,6 +19,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 13. The Plymouth sedan
 14. The M102 howitzer
 15. Tanks
+17. The Land Rover
 
 ---
 
@@ -38,6 +39,7 @@ MutExtras adds the **29th's custom roles, weapons and equipment** to the game, l
 | Plymouth sedan | A 1950s civilian car anyone can drive, with room for four (in development) |
 | M102 howitzer | A 105 mm field gun for a gunner and a loader that fires high-explosive shells (in development) |
 | Tanks | The M48A3 Patton for the South and the T-54 for the North, each for a crew of four (in development) |
+| Land Rover | The Australian Army's Land Rover with an M60 on a post: a driver, a gunner and three passengers (in development) |
 
 ## 2. Roles and loadouts
 
@@ -292,3 +294,26 @@ Two crewed tanks: the American M48A3 Patton and the Soviet-built T-54. The M48A3
 **The main gun.** Armour-piercing and high-explosive rounds. The M48A3 carries 31 of each and reloads in 7.5 seconds; the T-54 17 of each and reloads in 8.5 seconds. The gunner's sight shows the tank's own graticule. On the T-54 the lean keys step the range setting in 200 m steps: the graticule moves down for the set range, so laying the aiming mark on the target again raises the gun by the right amount.
 
 **Damage.** The armour is laid out plate by plate, so where a round strikes and at what angle decides whether it goes through. Hits can knock out the engine, the tracks, the turret drive, the gun and the crew, and a hit in the ammunition or fuel can destroy the tank.
+
+## 17. The Land Rover
+
+*In development.*
+
+The Australian Army's short-wheelbase Land Rover Series 2A as it served in Vietnam: open, windscreen up, right-hand drive, with an M60 machine gun on a post in the back. It is built from the game's own Land Rover scenery model and textures. Its doors open as people get in and out, its wheels turn, steer and ride on springs, and the steering wheel turns with the front wheels.
+
+**Getting one.** Place it from CMenu's **Builder > Vehicles** list (**MutExtras Land Rover (car)**). The Builder's rules decide who may place one.
+
+**Who can use it.** Anyone. The first person to get into an empty Land Rover makes it their team's until it is empty again. Use it next to a seat's door or side to take that seat.
+
+| Seat | What it does |
+| :--- | :--- |
+| Driver (front right) | Drives |
+| Front passenger (front left) | Rides |
+| Gunner (standing in the back) | Fires the M60 on its post, all the way round; 600 rounds in belts of 100 |
+| Two rear seats (on the side benches) | Ride, facing in |
+
+You look out from your seat and move the mouse to look around; seated, you see your own body and hands, and the gunner looks along his gun. Others see everyone aboard in their own uniform.
+
+**Driving.** The normal vehicle keys (W, S to brake and reverse, A and D to steer). All four wheels drive. It picks up speed slowly, as the real one did: about 48 km/h after 7 seconds. It turns in a circle about 13 m across. It is held down hard whenever a wheel leaves the ground.
+
+**Damage.** Like the sedan, rifles, machine guns and grenades damage it (as much as they damage a helicopter). Rounds through the seats' places hit whoever sits there, the standing gunner included. Enough hits under the bonnet stop the engine: it still steers and rolls but will not drive. Enough damage destroys it, leaving a burnt wreck.
