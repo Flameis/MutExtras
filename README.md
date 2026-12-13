@@ -284,7 +284,7 @@ The M102 105 mm howitzer that stands as scenery on many maps, as a gun a crew ca
 
 Two crewed tanks: the American M48A3 Patton and the Soviet-built T-54. The M48A3 is built from its US Army manuals; the T-54 from the game's own T-54 scenery model, with an interior, crew and moving parts added. Both have four crew stations with interiors you see from inside, hatches that open, turrets that turn and guns that elevate and recoil, and tracks that run on their wheels. Empty seats show a crewman in his own army's uniform. A destroyed tank turns into a burnt wreck with its gun lowered. The engine, track and gun sounds are the game's WW2 tank sounds.
 
-**Getting one.** While it is in development it is left out of CMenu's **Builder > Vehicles** list; an admin places one with the list's **Custom** entry and its class name (`MutExtras.ACVehicle_M48_Tank` or `MutExtras.ACVehicle_T54_Tank`). The Builder's rules decide who may place one.
+**Not shipped yet.** While it is in development its classes are in a separate local package, MutExtrasDev, which MutExtras doesn't ship, and it isn't in CMenu's **Builder > Vehicles** list. On a test machine with MutExtrasDev, the list's **Custom** entry places one by class name (`MutExtrasDev.ACVehicle_M48_Tank` or `MutExtrasDev.ACVehicle_T54_Tank`). The Builder's rules decide who may place one.
 
 **Who can use it.** The M48A3 is the South's and the T-54 the North's, and only that team can get in, as with the game's own tanks.
 
@@ -307,7 +307,7 @@ Two crewed tanks: the American M48A3 Patton and the Soviet-built T-54. The M48A3
 
 The M35A2 2 1/2-ton cargo truck, the "deuce and a half" that stands as scenery on many maps, as a transport you can drive. It is built from the scenery truck's own model and paint, with an open cab and the troop seats folded down along both sides of the bed. Its doors open as people get in and out, the tailgate drops while soldiers climb in or out over the back, the steering wheel turns with the front wheels, and all six wheels turn, steer (the front pair) and ride on springs. The cab has the truck's instrument panel, gear levers and pedals. A destroyed truck turns burnt and rusted.
 
-**Getting one.** While it is in development it is left out of CMenu's **Builder > Vehicles** list; an admin places one with the list's **Custom** entry and its class name (`MutExtras.ACVehicle_M35_Truck`). The Builder's rules decide who may place one.
+**Not shipped yet.** While it is in development its classes are in a separate local package, MutExtrasDev, which MutExtras doesn't ship, and it isn't in CMenu's **Builder > Vehicles** list. On a test machine with MutExtrasDev, the list's **Custom** entry places one by class name (`MutExtrasDev.ACVehicle_M35_Truck`). The Builder's rules decide who may place one.
 
 **Who can use it.** Anyone. The first person to get into an empty truck makes it their team's truck until it is empty again; only that team can get in while someone is inside. There are fourteen seats:
 
@@ -338,7 +338,7 @@ All six wheels drive. It is a heavy truck: it takes about 15 seconds to reach 40
 
 The Australian Army's short-wheelbase Land Rover Series 2A as it served in Vietnam: open, windscreen up, right-hand drive, with an M60 machine gun on a post in the back. It is built from the game's own Land Rover scenery model and textures. Its doors open as people get in and out, its wheels turn, steer and ride on springs, and the steering wheel turns with the front wheels.
 
-**Getting one.** While it is in development it is left out of CMenu's **Builder > Vehicles** list; an admin places one with the list's **Custom** entry and its class name (`MutExtras.ACVehicle_Landrover_Vehicle`). The Builder's rules decide who may place one.
+**Not shipped yet.** While it is in development its classes are in a separate local package, MutExtrasDev, which MutExtras doesn't ship, and it isn't in CMenu's **Builder > Vehicles** list. On a test machine with MutExtrasDev, the list's **Custom** entry places one by class name (`MutExtrasDev.ACVehicle_Landrover_Vehicle`). The Builder's rules decide who may place one.
 
 **Who can use it.** Anyone. The first person to get into an empty Land Rover makes it their team's until it is empty again. Use it next to a seat's door or side to take that seat.
 
@@ -361,7 +361,7 @@ You look out from your seat and move the mouse to look around; seated, you see y
 
 The M113A1 armoured personnel carrier as US armoured cavalry fought it in Vietnam: the ACAV kit, with a shielded .50 cal on the commander's cupola and an M60 behind a shield on each side of the open cargo hatch. It is built on the game's own M113 models, with its guns, shields, hatches, interior and wreck, and its own tracks, running gear and seats. The cargo hatch stands open on the rear deck, as ACAV crews fought from it. The driver's hatch opens when he puts his head out.
 
-**Getting one.** While it is in development it is left out of CMenu's **Builder > Vehicles** list; an admin places one with the list's **Custom** entry and its class name (`MutExtras.ACVehicle_M113_APC`). The Builder's rules decide who may place one.
+**Not shipped yet.** While it is in development its classes are in a separate local package, MutExtrasDev, which MutExtras doesn't ship, and it isn't in CMenu's **Builder > Vehicles** list. On a test machine with MutExtrasDev, the list's **Custom** entry places one by class name (`MutExtrasDev.ACVehicle_M113_APC`). The Builder's rules decide who may place one.
 
 **Who can use it.** The South's, and only the South can get in, as with the game's own M113.
 
