@@ -1,5 +1,5 @@
 //=============================================================================
-// ACAeroSurfaceModel
+// ACVehicle_AeroSurfaceModel
 //=============================================================================
 // Lift, drag and pitching moment coefficients of one flying surface (a wing panel, a tailplane half, a fin) at any
 // angle to the airflow: a lift slope corrected for the surface's aspect ratio, drag from skin friction and from the
@@ -30,7 +30,7 @@
 // COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 // OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //=============================================================================
-class ACAeroSurfaceModel extends Object
+class ACVehicle_AeroSurfaceModel extends Object
 	abstract;
 
 const HALF_PI = 1.57079632679;

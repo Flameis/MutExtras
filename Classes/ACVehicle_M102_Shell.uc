@@ -1,12 +1,12 @@
 //=============================================================================
-// ACHowitzerShell
+// ACVehicle_M102_Shell
 //=============================================================================
 // A 105 mm high-explosive shell from the M102 howitzer (ACVehicle_M102). It flies a ballistic arc with no air drag and
 // bursts on impact with the effects and damage of a commander's artillery round. It arms 5 m from the muzzle.
 // Its muzzle speed is set from the map's gravity so that 45 degrees reaches MaxRange on level ground; then
 // range = MaxRange * sin(2 * elevation) (100 m at about 3 degrees).
 //=============================================================================
-class ACHowitzerShell extends M79GrenadeProjectile;
+class ACVehicle_M102_Shell extends M79GrenadeProjectile;
 
 /** Range at 45 degrees on level ground (unreal units: 50 = 1 m) */
 var() float MaxRange;

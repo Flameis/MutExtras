@@ -4,7 +4,7 @@
 // The M102 105 mm howitzer, made from the stock M102 model (VH_VN_US_M102Howitzer), rigged and animated in
 // MutExtrasVehicles (built by vehicle-builder\vehicles\m102\content.py).
 //  - Seat 0, the gunner: lays the gun with the movement keys (W/S raise and lower the barrel, A/D swing the whole gun
-//    round on its firing base) and fires ACHowitzerShell (ACVWeap_M102). The mouse only looks round. The HUD shows the
+//    round on its firing base) and fires ACVehicle_M102_Shell (ACVehicle_M102_Weapon). The mouse only looks round. The HUD shows the
 //    elevation and the range it gives on level ground (100 m up to the shell's MaxRange).
 //  - Seat 1, the loader: halves the time between rounds.
 //  - The barrel starts raised (StartElevation) and stays where it was laid when the crew leaves.
@@ -337,7 +337,7 @@ simulated function MuzzleLocationAndRotation(out vector L, out rotator R)
 /** Range on level ground at the current elevation, in metres */
 simulated function float RangeMetres()
 {
-	return class'ACHowitzerShell'.static.RangeAt(GunElevation, PhysicsVolume.GetGravityZ()) / 50.0;
+	return class'ACVehicle_M102_Shell'.static.RangeAt(GunElevation, PhysicsVolume.GetGravityZ()) / 50.0;
 }
 
 // =====================================================================================================================
@@ -373,7 +373,7 @@ simulated function vector GetPhysicalFireStartLoc(ROWeapon ForWeapon)
 /** The gunner's readout: elevation, the range it gives, shells left */
 simulated function DisplayHud(ROHud Hud, Canvas Canvas, optional int SeatIndex)
 {
-	local ACVWeap_M102 Gun;
+	local ACVehicle_M102_Weapon Gun;
 	local string S;
 	local float X, Y, XL, YL;
 
@@ -381,7 +381,7 @@ simulated function DisplayHud(ROHud Hud, Canvas Canvas, optional int SeatIndex)
 
 	if( Canvas == none || Driver == none )
 		return;
-	Gun = ACVWeap_M102(Seats[0].Gun);
+	Gun = ACVehicle_M102_Weapon(Seats[0].Gun);
 	S = "Elevation "$FormatTenths(GunElevation)$" deg    Range about "$int(RangeMetres())$" m";
 	if( Gun != none )
 		S = S$"    Shells "$Gun.AmmoCount;
@@ -432,7 +432,7 @@ simulated function VehicleWeaponFireEffects(vector HitLocation, int SeatIndex)
 
 	if( SeatIndex != 0 )
 		return;
-	LoadingInterval = HasLoader() ? class'ACVWeap_M102'.default.LoadedFireInterval : class'ACVWeap_M102'.default.FireInterval[0];
+	LoadingInterval = HasLoader() ? class'ACVehicle_M102_Weapon'.default.LoadedFireInterval : class'ACVehicle_M102_Weapon'.default.FireInterval[0];
 	LoadingStarted = WorldInfo.TimeSeconds;
 	PlayGunAnim('Fire', 1.0);
 	SetTimer(FireAnimLength, false, 'StartReloadAnim');
@@ -455,7 +455,7 @@ simulated function StartReloadAnim()
 
 	if( Health <= 0 )
 		return;
-	Interval = LoadingInterval > 0.0 ? LoadingInterval : class'ACVWeap_M102'.default.FireInterval[0];
+	Interval = LoadingInterval > 0.0 ? LoadingInterval : class'ACVehicle_M102_Weapon'.default.FireInterval[0];
 	// the breech starts closing (70% of the Reload animation) as the loader finishes ramming the round
 	PlayGunAnim('Reload', 0.70 * ReloadAnimLength / FMax(0.3, LoadRamDone * (Interval - 0.2) - FireAnimLength));
 }
@@ -577,7 +577,7 @@ defaultproperties
 	CrewAnimSet=AnimSet'VH_VN_US_OH6.Anim.CHR_OH6_anims'
 
 	Seats.Empty
-	Seats(0)={(	GunClass=class'ACVWeap_M102',
+	Seats(0)={(	GunClass=class'ACVehicle_M102_Weapon',
 				GunSocket=(Muzzle),
 				GunPivotPoints=(Cradle),
 				CameraTag=GunnerCam,

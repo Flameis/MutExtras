@@ -1,11 +1,11 @@
 //=============================================================================
-// ACVWeap_M102
+// ACVehicle_M102_Weapon
 //=============================================================================
-// The M102 howitzer's gun, worked from the gunner's seat (ACVehicle_M102 seat 0). Fires one ACHowitzerShell along
+// The M102 howitzer's gun, worked from the gunner's seat (ACVehicle_M102 seat 0). Fires one ACVehicle_M102_Shell along
 // the barrel. Reloading takes FireInterval alone, LoadedFireInterval with someone in the loader's seat. The aim key
 // zooms the gunner's view.
 //=============================================================================
-class ACVWeap_M102 extends ROHelicopterWeapon;
+class ACVehicle_M102_Weapon extends ROHelicopterWeapon;
 
 /** Seconds between rounds with a loader in seat 1 */
 var() float LoadedFireInterval;
@@ -19,7 +19,7 @@ simulated function float GetFireInterval(byte FireModeNum)
 
 defaultproperties
 {
-	WeaponContentClass(0)="MutExtras.ACVWeap_M102"
+	WeaponContentClass(0)="MutExtras.ACVehicle_M102_Weapon"
 	SeatIndex=0
 	VehicleClass=class'ACVehicle_M102'
 	BarTexture=none
@@ -30,7 +30,7 @@ defaultproperties
 	// Main fire: one shell
 	FiringStatesArray(0)=WeaponFiring
 	WeaponFireTypes(0)=EWFT_Projectile
-	WeaponProjectiles(0)=class'ACHowitzerShell'
+	WeaponProjectiles(0)=class'ACVehicle_M102_Shell'
 	FireInterval(0)=6.0
 	LoadedFireInterval=3.5
 	Spread(0)=0.002

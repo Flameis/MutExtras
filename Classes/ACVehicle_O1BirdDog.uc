@@ -1,5 +1,5 @@
 //=============================================================================
-// ACPlane_O1BirdDog
+// ACVehicle_O1BirdDog
 //=============================================================================
 // The Cessna O-1 Bird Dog (the commander's recon plane) as a vehicle anyone can fly.
 //
@@ -8,7 +8,7 @@
 // a throttle (the collective keys step it up and down and it stays where it is set), a propeller that gives less thrust
 // as speed rises, brakes and a steerable tail wheel on the ground, and in the air the surface model (AeroFlightModel):
 // each wing panel, tailplane half, the fin and the fuselage's side get lift, drag and a pitching moment from their own
-// airflow (ACAeroSurfaceModel, adapted from tuokri's AircraftMod), and the stick and rudder move the elevator, ailerons
+// airflow (ACVehicle_AeroSurfaceModel, adapted from tuokri's AircraftMod), and the stick and rudder move the elevator, ailerons
 // and rudder. The older model, which steers the body towards turn rates the controls ask for, is kept
 // (bClassicFlightModel, ClassicFlightModel).
 //
@@ -20,7 +20,7 @@
 // animation, a damaged version and the recon engine sound. In the game its nose points along the actor's +X (the model
 // file has it the other way round; NoseSign covers both). Everything below works on the plane's own axes (GetPlaneAxes).
 //=============================================================================
-class ACPlane_O1BirdDog extends ROVehicleHelicopter
+class ACVehicle_O1BirdDog extends ROVehicleHelicopter
 	placeable;
 
 // ---- Model
@@ -84,7 +84,7 @@ var() float			StallNoseDrop;
 var float			PlaneMass;
 
 // ---- Surface flight model (the default): the forces and turning moments of each wing panel, tailplane half, fin and
-// the fuselage's side, from their own airflow (ACAeroSurfaceModel). Units are metric here: metres, m/s, newtons, kg.
+// the fuselage's side, from their own airflow (ACVehicle_AeroSurfaceModel). Units are metric here: metres, m/s, newtons, kg.
 /** true: the older flight model (set turn rates, see ClassicFlightModel); false: the surface model */
 var() bool			bClassicFlightModel;
 
@@ -630,7 +630,7 @@ simulated function AeroForces(vector F, vector R, vector U, vector COM, vector V
 			continue;
 		Spd = Sqrt(Spd2);
 		AoA = Atan2(-UN, UC);
-		Coef = class'ACAeroSurfaceModel'.static.Coefficients(AoA, AeroLiftSlope, Surfaces[i].AspectRatio, Surfaces[i].FlapFraction, LastFlap[i],
+		Coef = class'ACVehicle_AeroSurfaceModel'.static.Coefficients(AoA, AeroLiftSlope, Surfaces[i].AspectRatio, Surfaces[i].FlapFraction, LastFlap[i],
 			Surfaces[i].ZeroLiftAoA, Surfaces[i].StallHigh, Surfaces[i].StallLow, Surfaces[i].SkinFriction, bStall);
 		if( bStall != 0 && !Surfaces[i].bVertical && Surfaces[i].Control != AC_Elevator )
 			bWingStalled = 1;
