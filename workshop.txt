@@ -13,7 +13,7 @@
 [*][b]Faction switching:[/b] any Southern force against any Northern force.
 [*][b]Helmet patches:[/b] rank and unit patches everyone sees, saved by Steam ID.
 [*][b]The 29th's helicopters[/b] (Cobra, Loach, Huey, Bushranger), and wind for smoke on maps without it.
-[*][b]Vehicles:[/b] a flyable O-1 Bird Dog spotter plane, plus a drivable Plymouth sedan, an M102 105 mm howitzer for a gunner and loader, and M48A3 Patton and T-54 tanks for a crew of four (all in development).
+[*][b]Vehicles:[/b] a flyable O-1 Bird Dog spotter plane, plus a drivable Plymouth sedan, an M102 105 mm howitzer for a gunner and loader, M48A3 Patton and T-54 tanks for a crew of four, an M113A1 ACAV with a .50 cal and two M60s, an M35A2 cargo truck for fourteen and an Australian Land Rover with an M60 (all in development, placed from CMenu).
 [*][b]Free look:[/b] hold a key to look around without moving your aim.
 [*][b]Engineer kits[/b] (off unless the server turns them on): sandbag walls and barbed wire for combat engineers.
 [*][b]Fixes:[/b] round-start voice lines muted, ammo areas usable by both teams, working bot commands and more.
