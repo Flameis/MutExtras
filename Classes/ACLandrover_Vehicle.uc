@@ -199,6 +199,14 @@ simulated function bool FigureHeadHidden(int Seat)
 			|| F.ThirdPersonHeadAndArmsMeshComponent.SkeletalMesh == CrewFigureOf[Seat].ArmsOnlyMesh);
 }
 
+/** A gunner who takes the seat starts with the sights unzoomed (his machine may hold a zoom from an earlier gunner),
+ * as the Huey's door guns */
+simulated function SitDriver(ROPawn ROP, int SeatIndex)
+{
+	super.SitDriver(ROP, SeatIndex);
+	if (ACLandrover_MG(Seats[SeatIndex].Gun) != None) ACLandrover_MG(Seats[SeatIndex].Gun).ResetZoom();
+}
+
 /** The prompt icon for a seat: 0 driver, 1 gunner, 2 passenger */
 simulated function byte EntrySeatType(int SeatIndex)
 {
@@ -280,6 +288,9 @@ defaultproperties
 	EngineSoundEvent=AkEvent'WW_ENV_Shared.Play_ENV_Diesel_Idle'
 	EngineStartOffsetSecs=0.3
 	EngineStopOffsetSecs=0.5
+
+	// The seats' pawns: the gunner's ironsight key zooms his sights (the class's IronSights)
+	WeaponPawnClass=class'ACLandrover_WeaponPawn'
 
 	// ---- The gun: RS2's infantry M60 on a post on the centre line (AWM P07917.002), its bipod hidden
 	Begin Object Class=SkeletalMeshComponent Name=GunMesh0
