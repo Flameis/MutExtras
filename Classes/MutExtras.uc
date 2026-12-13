@@ -37,6 +37,8 @@ var config bool             bEngineerFortifications; // Engineers spawn with a s
 var config int              EngineerSandbagKits, EngineerWireKits; // Pieces in each kit; 0 or missing: 3 sandbag walls, 2 stretches of wire
 var config bool             bTunnelPrimaries; // The southern team can use primary weapons in tunnels (off by default)
 var ACTunnelRules           TunnelRules;      // applies bTunnelPrimaries on the server and every player's computer
+var config bool             bKeepMapSpawnLoadouts; // Let a map's Kismet empty and replace each player's kit on spawn (off by default)
+var int                     MapSpawnLoadoutsCut;   // links cut on this map by DisableMapSpawnLoadouts
 
 struct PendingKit
 {
@@ -82,6 +84,8 @@ simulated function PreBeginPlay()
     }
 
     ModifyVolumes();
+    if (!bKeepMapSpawnLoadouts)
+        DisableMapSpawnLoadouts();
     SetUpWind();
     TunnelRules = Spawn(class'ACTunnelRules', self);
     SetTunnelPrimaries(bTunnelPrimaries);
@@ -814,6 +818,50 @@ function ModifyVolumes()
     {
         ROVAR.Team = OWNER_Neutral;
     }
+}
+
+// Some maps empty every player's inventory when they spawn and hand out their own kit from Kismet: Player Spawned ->
+// Give Inventory with Clear Existing (VNTE-RiceElevator gives both teams a Mosin, one grenade, the tunnel tool and
+// binoculars). The game fires Player Spawned after the role's kit is given, so the map's kit replaces every role's. The
+// link from the event to such an action is cut, so the roles keep their weapons. A Give Inventory that only adds items
+// is left alone.
+function DisableMapSpawnLoadouts()
+{
+    local Sequence GameSeq;
+    local array<SequenceObject> Events;
+    local int i;
+
+    GameSeq = WorldInfo.GetGameSequence();
+    if (GameSeq == None)
+        return;
+
+    GameSeq.FindSeqObjectsByClass(class'SeqEvent_PlayerSpawned', true, Events);
+    for (i = 0; i < Events.Length; i++)
+        MapSpawnLoadoutsCut += CutSpawnLoadouts(SequenceEvent(Events[i]));
+}
+
+// Cuts the links from one Player Spawned event to every Give Inventory that clears the player's kit; returns how many
+static function int CutSpawnLoadouts(SequenceEvent Ev)
+{
+    local SeqAct_GiveInventory Give;
+    local int j, k, Cut;
+
+    if (Ev == None)
+        return 0;
+    for (j = 0; j < Ev.OutputLinks.Length; j++)
+    {
+        for (k = Ev.OutputLinks[j].Links.Length - 1; k >= 0; k--)
+        {
+            Give = SeqAct_GiveInventory(Ev.OutputLinks[j].Links[k].LinkedOp);
+            if (Give != None && Give.bClearExisting)
+            {
+                `log("[MutExtras] Map spawn loadout off:"@Ev.Name@"->"@Give.Name@"("$Give.InventoryList.Length@"items)");
+                Ev.OutputLinks[j].Links.Remove(k, 1);
+                Cut++;
+            }
+        }
+    }
+    return Cut;
 }
 
 // The southern team's primary weapons in tunnels: allowed or not, for everyone, at once

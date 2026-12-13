@@ -65,6 +65,10 @@ function InitMutSettings()
 	if (self.myMut == None){self.SetIntPropertyByName('bTunnelPrimaries', int(class'MutExtras'.default.bTunnelPrimaries));}
 	else{self.SetIntPropertyByName('bTunnelPrimaries', int(MutExtras(self.myMut).bTunnelPrimaries));};
 
+	// Maps that replace every player's kit on spawn
+	if (self.myMut == None){self.SetIntPropertyByName('bKeepMapSpawnLoadouts', int(class'MutExtras'.default.bKeepMapSpawnLoadouts));}
+	else{self.SetIntPropertyByName('bKeepMapSpawnLoadouts', int(MutExtras(self.myMut).bKeepMapSpawnLoadouts));};
+
 }
 
 /**
@@ -159,6 +163,11 @@ function SaveMutSettings()
 	if (self.myMut == None) {class'MutExtras'.default.bTunnelPrimaries = (self.tempValue != 0);}
 	else {MutExtras(self.myMut).SetTunnelPrimaries(self.tempValue != 0);}
 
+	// From the next map: the map's spawn kit actions are cut when the map loads
+	self.GetIntPropertyByName('bKeepMapSpawnLoadouts', tempValue);
+	if (self.myMut == None) {class'MutExtras'.default.bKeepMapSpawnLoadouts = (self.tempValue != 0);}
+	else {MutExtras(self.myMut).bKeepMapSpawnLoadouts = (self.tempValue != 0);}
+
 	if (self.myMut != None)
 		self.myMut.SaveConfig();
 	else
@@ -181,6 +190,7 @@ defaultproperties
     SettingsGroups.Add((GroupID="4",pMin=1040,pMax=1050,lMin=0,lMax=0))
     SettingsGroups.Add((GroupID="5",pMin=1050,pMax=1060,lMin=0,lMax=0))
     SettingsGroups.Add((GroupID="6",pMin=1060,pMax=1070,lMin=0,lMax=0))
+    SettingsGroups.Add((GroupID="7",pMin=1070,pMax=1080,lMin=0,lMax=0))
 
     // Roles
     Properties.Add((PropertyId=1000,Data=(Type=SDT_Int32,Value1=0)))
@@ -225,4 +235,8 @@ defaultproperties
     // Tunnels (applied at once)
     Properties.Add((PropertyId=1060,Data=(Type=SDT_Int32,Value1=0)))
     PropertyMappings.Add((Id=1060,Name="bTunnelPrimaries",MappingType=PVMT_IdMapped,ValueMappings=((Id=0),(Id=1))))
+
+    // Maps (from the next map)
+    Properties.Add((PropertyId=1070,Data=(Type=SDT_Int32,Value1=0)))
+    PropertyMappings.Add((Id=1070,Name="bKeepMapSpawnLoadouts",MappingType=PVMT_IdMapped,ValueMappings=((Id=0),(Id=1))))
 }
